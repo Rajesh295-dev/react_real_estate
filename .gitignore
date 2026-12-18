@@ -1,1 +1,26 @@
-.vercel
+# Installed dependencies
+node_modules/
+
+# Generated build output
+/client/dist/
+build/
+coverage/
+.vite/
+.cache/
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Deployment metadata
+.vercel/
+
+# Operating system metadata
+.DS_Store
+
+# Package manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

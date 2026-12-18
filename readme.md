@@ -1,183 +1,265 @@
-### [ReactEstate](https://reactrealestate.vercel.app/)
+# ReactEstate
 
-![License](https://img.shields.io/badge/license-MIT-green) ![Vercel](https://img.shields.io/badge/deployed%20on-Vercel-blue) ![React](https://img.shields.io/badge/frontend-React-blue) ![MongoDB](https://img.shields.io/badge/database-MongoDB-brightgreen) ![Leaflet](https://img.shields.io/badge/maps-Leaflet-lightgreen) ![Node.js](https://img.shields.io/badge/backend-Node.js-green) ![Express](https://img.shields.io/badge/framework-Express-yellow) ![Prisma](https://img.shields.io/badge/ORM-Prisma-orange) ![JWT](https://img.shields.io/badge/authentication-JWT-red) ![Vite](https://img.shields.io/badge/bundler-Vite-purple)
+A full-stack real estate application for property discovery,
+listing management, interactive maps, and real-time messaging.
 
-[ReactEstate](https://reactrealestate.vercel.app/) is a comprehensive full-stack real estate application developed using the MERN (MongoDB, Express.js, React, Node.js) stack. It is designed to integrate advanced front-end and back-end development skills into a cohesive, feature-rich platform. By implementing user authentication, JWT, real-time chat, notifications, media upload, item searching, item saving, and an interactive map, the project demonstrates the ability to build scalable, modern web applications while applying best practices and leveraging cutting-edge technologies. The goal of this project was to enhance proficiency in full-stack development by building a feature-rich application that leverages modern technologies and best practices.
+Built with React, Node.js, Express, MongoDB, Prisma, and Socket.IO.
 
----
+## Overview
 
-## Tech Stack
+ReactEstate demonstrates the design and implementation of a
+full-stack JavaScript application with a component-based frontend,
+RESTful backend services, persistent data models, authentication,
+and event-driven communication.
 
-- **[React](https://reactjs.org/)**: Component-based UI.
-- **[React Router Dom](https://reactrouter.com/)**: Handles routing and navigation.
-- **[Node.js](https://nodejs.org/)** & **[Express.js](https://expressjs.com/)**: Backend API and server.
-- **[MongoDB](https://www.mongodb.com/)**: NoSQL database for data storage.
-- **[Prisma](https://www.prisma.io/)**: Database ORM for seamless interactions with MongoDB.
-- **[Socket.IO](https://socket.io/)**: Enables real-time communication for live chat functionality.
-- **[SCSS](https://sass-lang.com/)**: Modular, responsive styling.
-- **[JWT](https://jwt.io/)** & **Cookies**: Secure user authentication and session management.
-- **[Cloudinary](https://cloudinary.com/)**: Media management and optimization.
+The project separates frontend, API, and real-time communication
+responsibilities into independently managed application services.
 
----
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, Vite, React Router, SCSS |
+| State Management | React Context, Zustand |
+| Backend | Node.js, Express.js, REST APIs |
+| Database | MongoDB, Prisma ORM |
+| Authentication | JWT, bcrypt, HTTP cookies |
+| Real-Time Communication | Socket.IO |
+| Maps | Leaflet, React Leaflet |
+| HTTP Client | Axios |
+| Testing | Node.js Test Runner |
+| Development | Git, Yarn, Docker-based verification |
+| Deployment Configuration | Vercel |
 
 ## Features
 
-## Installation
+- Property browsing, filtering, and detailed listing pages.
+- Interactive property maps.
+- User registration and authentication.
+- Property creation and profile management.
+- Saved property listings.
+- Real-time messaging and notifications.
+- Responsive, reusable frontend components.
+- Environment-based application configuration.
 
-1. Clone the repository:
+## Architecture
 
-   ```bash
-   git clone https://github.com/yourusername/real-estate-app.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd real-estate-app
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-4. Set up environment variables:
-
-   - Create a `.env` file in the root directory and configure the following:
-     ```env
-     DATABASE_URL=<your_mongo_connection_string>
-     JWT_SECRET=<your_jwt_secret>
-     SOCKET_SERVER=<your_socket_server_url>
-     ```
-
-5. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-6. Open the application in your browser at `http://localhost:3000`.
-
----
-
-## Project Structure
-
+```mermaid
+flowchart TD
+    Browser[Web Browser] --> Client[React Frontend]
+    Client -->|REST API| API[Express API]
+    Client <-->|Socket.IO Events| Socket[Socket.IO Server]
+    API --> Auth[Authentication Middleware]
+    API --> Controllers[Application Controllers]
+    Controllers --> Prisma[Prisma ORM]
+    Prisma --> DB[(MongoDB)]
 ```
-real-estate-app/
-├── public/
-├── src/
-│   ├── components/
-│   │   ├── filter/
-│   │   ├── card/
-│   │   ├── map/
-│   │   ├── toggle/
-│   │   ├── chat/
-│   ├── pages/
-│   │   ├── ListPage.jsx
-│   ├── styles/
-│   ├── App.js
-│   ├── index.js
-├── backend/
+
+The diagram represents the logical application architecture,
+not a verified production deployment topology.
+
+## Repository Structure
+
+```text
+react_real_estate/
+├── client/
+│   ├── public/
+│   └── src/
+│       ├── component/
+│       ├── context/
+│       ├── library/
+│       └── routes/
+├── api/
 │   ├── controllers/
-│   ├── models/
+│   ├── middleware/
 │   ├── routes/
-│   ├── server.js
-├── socket.io/
-│   ├── handlers/
-│   ├── index.js
-│   ├── events.js
-├── package.json
+│   ├── prisma/
+│   ├── tests/
+│   ├── app.js
+│   └── server.js
+├── socket/
+│   └── app.js
+├── docs/
+├── specs/
+└── readme.md
 ```
 
-- **components**: Reusable UI components (Filter, Card, Map, Toggle, Chat).
-- **pages**: Application pages, such as `ListPage`, `ProfilePage`, `Login`, `Register`, `ProfileUpdatepage`.
-- **backend**: Server-side logic, including routes, controllers, middelware, models and library for Prisma-ORM.
-- **socket.io**: Logic for handling real-time events and chat communication.
-- **styles**: Global and modular SCSS files.
+Each application service maintains its own package manifest
+and Yarn lockfile.
 
----
+## Getting Started
 
-## What I Did on the Real Estate Project
+### Prerequisites
 
-### User Authentication:
+- Node.js 22 (verified with v22.24.0)
+- Yarn Classic 1.22.22
+- A development MongoDB instance compatible with Prisma
+- Git
 
-- Built a JWT-based authentication system with secure cookie management.
-- Allowed users to register, log in, and maintain sessions.
+### Installation
 
-### Middleware Functionality:
+Clone the repository:
 
-- Developed custom middleware in Express.js to handle authentication and request validation.
-- Streamlined request logging and error handling using middleware.
-- Ensured secure access to protected routes by integrating middleware with JWT-based authentication.
+```bash
+git clone https://github.com/Rajesh295-dev/react_real_estate.git
+cd react_real_estate
+```
 
-### Integrated APIs for Data Management:
+Install dependencies for each service:
 
-- Built RESTful APIs using Node.js and Express.js.
-- Used Prisma to interact with MongoDB for managing property data.
-- Provided endpoints for property listing, saving, and user authentication.
+```bash
+(cd api && yarn install --frozen-lockfile)
+(cd client && yarn install --frozen-lockfile)
+(cd socket && yarn install --frozen-lockfile)
+```
 
-### Prisma ORM Integration:
+The existing dependency versions were qualified using frozen
+installations and targeted native dependency initialization
+in isolated Docker containers. The complete default installation
+lifecycle has not been independently verified.
 
-- Leveraged **Prisma ORM** for efficient and seamless interactions with the MongoDB database.
-- Simplified database schema management and migrations using Prisma's schema definition.
-- Enhanced query performance and maintainability with Prisma's intuitive query builder.
+### Environment Configuration
 
-### Media Management with Cloudinary:
+Create local configuration files from the provided examples.
+Do not overwrite existing configuration files.
 
-- Integrated **Cloudinary** for efficient media storage and optimization.
-- Managed property images and ensured they were optimized for fast loading across devices.
-- Implemented responsive image handling to improve performance and user experience.
+```bash
+cp -n api/.env.example api/.env
+cp -n client/.env.example client/.env
+cp -n socket/.env.example socket/.env
+```
 
-### Developed the Front-End Interface:
+Configure the following variables:
 
-- Designed and implemented the user interface using React.js.
-- Created reusable components like property listings, search filters, and navigation menus.
-- Ensured the UI was both visually appealing and intuitive for users.
+| Service | Variable | Purpose |
+|---|---|---|
+| API | DATABASE_URL | Development MongoDB connection |
+| API | JWT_SECRET_KEY | JWT signing secret |
+| API | CLIENT_URL | Allowed frontend origin |
+| API | PORT | Local API port |
+| API | HOST | Local API bind address |
+| Client | VITE_REACT_APP_BASE_URL | REST API base URL |
+| Client | VITE_SOCKET_URL | Socket.IO endpoint |
+| Socket | CORS_ORIGIN | Allowed frontend origin |
 
-### Responsive Design Implementation:
+Use development-only credentials. Never commit actual secrets.
 
-- Used SCSS for custom styles and responsive design.
-- Ensured the application worked seamlessly across desktops, tablets, and smartphones.
+Generate the Prisma Client:
 
-### State Management:
+```bash
+cd api
+yarn prisma generate
+```
 
-- Used React Context API to handle user interactions such as favorite properties, filters, and sorting options.
-- Ensured efficient state updates without unnecessary re-renders.
+### Run Locally
 
-### Interactive Map Integration:
+Start each service in a separate terminal from the repository root.
 
-- Integrated Leaflet for map functionality to display property locations.
-- Added features for users to visualize nearby amenities and neighborhoods.
+**Backend API**
 
-### Live Chat with Socket.IO:
+```bash
+cd api
+yarn start
+```
 
-- Implemented real-time communication using Socket.IO.
-- Built a chat interface where users can interact with agents or support staff.
+**Real-time server**
 
-### Saved Items Feature:
+```bash
+cd socket
+yarn start
+```
 
-- Enabled users to save their favorite properties for future reference.
-- Integrated this feature with MongoDB for persistence.
+**Frontend**
 
-### Optimized Performance:
+```bash
+cd client
+yarn dev
+```
 
-- Implemented lazy loading for images and code splitting using React’s Suspense and React.lazy.
-- Minimized latency for API calls to improve load times and performance.
+Default local endpoints:
 
-### Testing and Deployment:
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:8800/api |
+| API health | http://localhost:8800/api/health |
+| Socket.IO | http://localhost:4000 |
 
-- Conducted testing using Jest and React Testing Library.
-- Deployed the application using platforms like Netlify or Vercel for the front end and Heroku for the backend.
+Database-backed functionality requires a correctly configured
+development database.
 
----
+## Testing and Verification
 
-## License
+Run the backend security regression suite:
 
-![License](https://img.shields.io/badge/license-MIT-green)
+```bash
+cd api
+yarn test
+```
 
----
+Build the frontend:
 
-## Conclusion
+```bash
+cd client
+yarn build
+```
 
-This real estate application provides an interactive and user-friendly way to browse properties. The combination of list and map views, live chat functionality, item saving, and user authentication enhances user engagement. By addressing common challenges in full-stack development, this project demonstrates best practices in the MERN stack and real-time application design.
+### Verified Results
+
+Verification performed on December 18, 2026, using isolated
+Node.js 22 Docker environments.
+
+| Check | Result |
+|---|---|
+| Backend security regression tests | 39 passed, 0 failed |
+| Frontend production build | Passed |
+| Public asset reproduction | 28 of 28 verified |
+| Express application startup | Passed |
+| API health endpoint | Passed |
+| bcrypt hashing and verification | Passed |
+| Prisma Client generation | Passed |
+| Socket.IO startup and handshake | Passed |
+| Environment-file protection | Passed |
+
+## Engineering Improvements
+
+The repository has undergone incremental modernization focused
+on maintainability, security, and reproducibility.
+
+- Removed unnecessary generated dependencies and build artifacts
+  from Git tracking.
+- Consolidated package management around verified Yarn lockfiles.
+- Removed unsafe diagnostic endpoints and unrestricted user retrieval.
+- Added automated authentication and authorization regression tests.
+- Separated local API startup from the Vercel application entry point.
+- Introduced environment-based socket configuration.
+- Preserved existing application source and public assets.
+
+The modernization follows a specification-driven development
+workflow with documented requirements and verification evidence.
+
+See [repository hygiene specifications](specs/001-repository-hygiene/)
+and [security remediation](docs/security/SEC-001.md).
+
+## Project Status
+
+ReactEstate is a personal full-stack engineering portfolio project.
+
+The frontend build, API startup, selected security controls,
+and real-time server handshake have been verified locally.
+Complete database-backed workflows, authenticated messaging,
+dependency lifecycle installation, and live deployment have
+not been fully validated.
+
+Known improvement areas include dependency maintenance,
+database relationship integrity, Sass modernization,
+frontend bundle optimization, and additional integration testing.
+
+## Author
+
+**Rajesh Gautam**
+
+Software Engineer | Full-Stack Development
+
+- [GitHub](https://github.com/Rajesh295-dev)
+- [LinkedIn](https://www.linkedin.com/in/rajesh-gautam-dev/)

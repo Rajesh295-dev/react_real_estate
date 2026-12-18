@@ -4,11 +4,10 @@
   "main": "app.js",
   "type": "module",
   "scripts": {
-    "start": "node app.js",
+    "start": "node --env-file-if-exists=.env server.js",
     "build": "echo 'No build required for this project'",
     "postinstall": "prisma generate",
     "test": "node --experimental-test-module-mocks --test tests/*.test.js"
-
   },
   "keywords": [],
   "author": "",
