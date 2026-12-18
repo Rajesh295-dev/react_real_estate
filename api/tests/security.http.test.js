@@ -31,11 +31,38 @@ function blockedDependency(name) {
     });
 }
 
-// Prevent database access.
+// Permit only explicitly controlled synthetic property lookups.
+const blockedPrisma = blockedDependency("Prisma");
+const propertyLookups = [];
+let expectedPropertyId = null;
+
+const syntheticPrisma = new Proxy(blockedPrisma, {
+    get(target, property) {
+        if (property === "post" && expectedPropertyId !== null) {
+            return new Proxy(Object.create(null), {
+                get(_target, operation) {
+                    if (operation === "findUnique") {
+                        return async (query) => {
+                            propertyLookups.push(query.where.id);
+                            assert.equal(
+                                query.where.id,
+                                expectedPropertyId
+                            );
+                            return null;
+                        };
+                    }
+                    return blockedDependency("Prisma.post")[operation];
+                },
+            });
+        }
+        return Reflect.get(target, property);
+    },
+});
+
 mock.module(
     new URL("../lib/prisma.js", import.meta.url),
     {
-        defaultExport: blockedDependency("Prisma"),
+        defaultExport: syntheticPrisma,
     }
 );
 
@@ -275,3 +302,31 @@ test("SEC-001 HTTP: cross-user deletion is rejected", async () => {
         { message: "Not Authorized!" }
     );
 });
+
+
+test("SEC-002 HTTP: obsolete property endpoint returns 404", async () => {
+    const response = await request("/api/zillowData");
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get("set-cookie"), null);
+});
+
+for (const id of ["507f1f77bcf86cd799439011", "12345678"]) {
+    test(`SEC-002 HTTP: property ${id} uses Prisma lookup`, async () => {
+        expectedPropertyId = id;
+        propertyLookups.length = 0;
+
+        try {
+            const response = await request(`/api/posts/${id}`);
+
+            assert.equal(response.status, 404);
+            assert.deepEqual(
+                JSON.parse(response.body),
+                { message: "Post not found" }
+            );
+            assert.deepEqual(propertyLookups, [id]);
+        } finally {
+            expectedPropertyId = null;
+            propertyLookups.length = 0;
+        }
+    });
+}

@@ -54,11 +54,7 @@ function Card({ item }) {
           <img
             src={imageUrl}
             alt="Property Image"
-            onError={
-              (e) =>
-                (e.target.src =
-                  "https://photos.zillowstatic.com/fp/0bb32d1f9a9dbfb784d913a2fabbcfec-p_e.jpg") //alernative image if error
-            }
+            onError={() => setImageUrl("")}
           />
         ) : (
           <p>No image available</p>

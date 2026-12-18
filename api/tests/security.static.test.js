@@ -89,3 +89,17 @@ test("SEC-001: unsafe user retrieval controllers must be removed", () => {
         "Unsafe user retrieval controller remains"
     );
 });
+test("SEC-002: obsolete external property endpoint is removed", () => {
+    const source = readFileSync(
+        new URL("../app.js", import.meta.url), "utf8"
+    );
+    assert.equal(source.includes("/api/zillowData"), false);
+});
+
+test("SEC-002: property detail requests use the MongoDB controller directly", () => {
+    const source = readFileSync(
+        new URL("../routes/post.route.js", import.meta.url), "utf8"
+    );
+    assert.equal(source.includes("conditionalRoute"), false);
+    assert.match(source, /router\.get\("\/:id",\s*getPost\)/);
+});

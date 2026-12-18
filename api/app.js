@@ -8,7 +8,6 @@ import postRoute from "./routes/post.route.js";
 import userRoute from "./routes/user.route.js";
 import chatRoute from "./routes/chat.route.js";
 import messageRoute from "./routes/message.route.js";
-import zillowRoute from "./routes/zillow.route.js";
 
 const app = express();
 
@@ -30,7 +29,6 @@ app.use("/api/users", userRoute);
 app.use("/api/posts", postRoute);
 app.use("/api/chats", chatRoute);
 app.use("/api/messages", messageRoute);
-app.use("/api/zillowData", zillowRoute);
 
 // Root endpoint
 app.get("/", (req, res) => {

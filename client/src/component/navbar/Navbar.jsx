@@ -23,7 +23,6 @@ function Navbar() {
           <img src="/logo1.jpg" alt=""></img>
         </Link>
         <Link to="">Home</Link>
-        {/* <Link to="/zillow">RapidAPI</Link> */}
         <Link to="/list">PropertyList</Link>
         <a>About</a>
         <a>Agents</a>
