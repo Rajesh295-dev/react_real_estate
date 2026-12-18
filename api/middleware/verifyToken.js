@@ -1,7 +1,7 @@
 
 import jwt from "jsonwebtoken";
 
-export const verifyToken = (req, res, next) => {
+const createTokenVerifier = (invalidStatus) => (req, res, next) => {
     const token = req.cookies?.token;
 
     if (!token) {
@@ -21,7 +21,7 @@ export const verifyToken = (req, res, next) => {
             !payload.id.trim()) {
             console.error("Token verification failed");
 
-            return res.status(403).json({
+            return res.status(invalidStatus).json({
                 message: "Token is invalid or expired",
             });
         }
@@ -32,3 +32,6 @@ export const verifyToken = (req, res, next) => {
         next();
     });
 };
+
+export const verifyToken = createTokenVerifier(403);
+export const verifySavedPropertyToken = createTokenVerifier(401);

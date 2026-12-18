@@ -1,0 +1,62 @@
+===== SERVICE ROLLBACK ACCEPTANCE =====
+Runtime: sha256:482ca1c8af4e90dc7570247973ce4270726fe52f0b4eb26736d4734e194e550a
+Synthetic database: reactestate_002_api_1797630992_91165
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+Prisma schema loaded from prisma/schema.prisma
+The schema at /tmp/tmp.ns1nVVT0j9/api/prisma/schema.prisma is valid 🚀
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.13.0) to ./../../../home/node/node_modules/@prisma/client in 36ms
+
+Start using Prisma Client in Node.js (See: https://pris.ly/d/client)
+```
+import { PrismaClient } from '@prisma/client'
+const prisma = new PrismaClient()
+```
+or start using Prisma Client at the edge (See: https://pris.ly/d/accelerate)
+```
+import { PrismaClient } from '@prisma/client/edge'
+const prisma = new PrismaClient()
+```
+
+See other ways of importing Prisma Client: http://pris.ly/d/importing-client
+
+┌────────────────────────────────────────────────────────────────┐
+│  Supercharge your Prisma Client with global database caching,  │
+│  scalable connection pooling and real-time database events.    │
+│  Explore Prisma Accelerate: https://pris.ly/cli/-accelerate    │
+│  Explore Prisma Pulse: https://pris.ly/cli/-pulse              │
+└────────────────────────────────────────────────────────────────┘
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": MongoDB database "reactestate_002_api_1797630992_91165" at "reactestate-002-mongo:27017"
+Applying the following changes:
+
+[+] Collection `User`
+[+] Collection `Post`
+[+] Collection `PostDetail`
+[+] Collection `SavedPost`
+[+] Collection `Chat`
+[+] Collection `Message`
+[+] Unique index `User_email_key` on ({"email":1})
+[+] Unique index `User_username_key` on ({"username":1})
+[+] Unique index `PostDetail_postId_key` on ({"postId":1})
+[+] Index `SavedPost_postId_idx` on ({"postId":1})
+[+] Unique index `SavedPost_userId_postId_key` on ({"userId":1,"postId":1})
+
+
+🚀  Your database indexes are now in sync with your Prisma schema. Done in 47ms
+
+PASS 1: Synthetic fixtures created
+PASS 2: Service rejected invalid revision
+PASS 3: User revision rolled back
+PASS 4: Property revision unchanged
+PASS 5: No partial saved association
+PASS 6: Valid service operation recovered
+PASS 7: Recovered state is consistent
+SERVICE ROLLBACK ACCEPTANCE: 7/7 PASS

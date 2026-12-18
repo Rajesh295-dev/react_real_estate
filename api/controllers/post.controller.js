@@ -1,5 +1,19 @@
 import prisma from "../lib/prisma.js";
-import jwt from "jsonwebtoken";
+import {
+    optionalUserId,
+    privatePropertyResponse,
+    publicProperty,
+    annotateSavedProperties,
+} from "../lib/propertyResponses.js";
+import {
+    withTransaction,
+    advancePostRevision,
+    advanceUserRevision,
+} from "../lib/transaction.js";
+import {
+    isObjectId,
+    SavedPropertyError,
+} from "../lib/savedProperties.js";
 
 const POST_FIELDS = [
     "title", "price", "images", "address", "city",
@@ -27,6 +41,7 @@ const isObject = (value) =>
 
 export const getPosts = async (req, res) => {
     const query = req.query;
+    privatePropertyResponse(res);
 
     try {
 
@@ -48,7 +63,12 @@ export const getPosts = async (req, res) => {
         //     res.status(200).json(posts)
         // }, 3000)
 
-        res.status(200).json(posts)
+        const properties = await annotateSavedProperties(
+            posts,
+            optionalUserId(req)
+        );
+
+        return res.status(200).json(properties);
 
 
     } catch (err) {
@@ -61,11 +81,11 @@ export const getPosts = async (req, res) => {
 
 export const getPost = async (req, res) => {
     const id = req.params.id;
+    privatePropertyResponse(res);
 
-    // Validate the ObjectID
-    // if (!ObjectId.isValid(id)) {
-    //     return res.status(400).json({ message: 'Invalid ID format' });
-    // }
+    if (!isObjectId(id)) {
+        return res.status(404).json({ message: "Post not found" });
+    }
 
     try {
         const post = await prisma.post.findUnique({
@@ -83,36 +103,12 @@ export const getPost = async (req, res) => {
         if (!post) {
             return res.status(404).json({ message: 'Post not found' });
         }
-        const token = req.cookies?.token;
-        let payload = null;
-        let isSaved = false;
+        const [property] = await annotateSavedProperties(
+            [post],
+            optionalUserId(req)
+        );
 
-        if (token) {
-            try {
-                payload = jwt.verify(
-                    token,
-                    process.env.JWT_SECRET_KEY,
-                    { algorithms: ["HS256"] }
-                );
-            } catch {
-                // Public listings remain available to anonymous users.
-            }
-        }
-
-        if (payload && typeof payload.id === "string") {
-            const saved = await prisma.savedPost.findUnique({
-                where: {
-                    userId_postId: {
-                        postId: id,
-                        userId: payload.id,
-                    },
-                },
-            });
-
-            isSaved = Boolean(saved);
-        }
-
-        return res.status(200).json({ ...post, isSaved });
+        return res.status(200).json(property);
 
     } catch (err) {
         console.log(err)
@@ -131,19 +127,47 @@ export const addPost = async (req, res) => {
         });
     }
 
+    if (!isObjectId(req.userId)) {
+        return res.status(401).json({
+            message: "Invalid session",
+        });
+    }
+
+    const userId = req.userId.toLowerCase();
+
     try {
-        const newPost = await prisma.post.create({
-            data: {
-                ...pickFields(postData, POST_FIELDS),
-                userId: req.userId,
-                postDetail: {
-                    create: pickFields(postDetail, DETAIL_FIELDS),
+        const newPost = await withTransaction(async tx => {
+            const user = await tx.user.findUnique({
+                where: { id: userId },
+                select: { id: true, revision: true },
+            });
+
+            if (!user) {
+                throw new SavedPropertyError(
+                    401, "Invalid session"
+                );
+            }
+
+            await advanceUserRevision(tx, user);
+
+            return tx.post.create({
+                data: {
+                    ...pickFields(postData, POST_FIELDS),
+                    userId,
+                    postDetail: {
+                        create: pickFields(postDetail, DETAIL_FIELDS),
+                    },
                 },
-            },
+            });
         });
 
-        return res.status(200).json(newPost);
-    } catch {
+        return res.status(200).json(publicProperty(newPost));
+    } catch (error) {
+        if (error instanceof SavedPropertyError) {
+            return res.status(error.status).json({
+                message: error.message,
+            });
+        }
         return res.status(500).json({
             message: "Failed to create property"
         });
@@ -208,7 +232,7 @@ export const updatePost = async (req, res) => {
             data,
         });
 
-        return res.status(200).json(updated);
+        return res.status(200).json(publicProperty(updated));
     } catch {
         return res.status(500).json({
             message: "Failed to update property"
@@ -217,32 +241,79 @@ export const updatePost = async (req, res) => {
 };
 
 export const deletePost = async (req, res) => {
-
     const id = req.params.id;
     const tokenUserId = req.userId;
 
+    if (!isObjectId(tokenUserId)) {
+        return res.status(401).json({
+            message: "Invalid session",
+        });
+    }
+
+    if (!isObjectId(id)) {
+        return res.status(400).json({
+            message: "Invalid property ID",
+        });
+    }
+
+    const postId = id.toLowerCase();
+    const ownerId = tokenUserId.toLowerCase();
 
     try {
+        await withTransaction(async (tx) => {
+            const post = await tx.post.findUnique({
+                where: { id: postId },
+                select: {
+                    id: true,
+                    userId: true,
+                    revision: true,
+                },
+            });
 
-        const post = await prisma.post.findUnique({
-            where: { id }
-        })
-        if (!post) {
-            return res.status(404).json({
-                message: "Post not found"
+            if (!post) {
+                throw new SavedPropertyError(
+                    404,
+                    "Post not found"
+                );
+            }
+
+            if (post.userId !== ownerId) {
+                throw new SavedPropertyError(
+                    403,
+                    "Not Authorized!"
+                );
+            }
+
+            await advancePostRevision(tx, post);
+
+            await tx.savedPost.deleteMany({
+                where: { postId },
+            });
+
+            await tx.postDetail.deleteMany({
+                where: { postId },
+            });
+
+            await tx.post.delete({
+                where: {
+                    id: postId,
+                    userId: ownerId,
+                },
+            });
+        });
+
+        return res.status(200).json({
+            message: "Post Deleted Successfully!",
+        });
+    } catch (error) {
+        if (error instanceof SavedPropertyError) {
+            return res.status(error.status).json({
+                message: error.message,
             });
         }
 
-        if (post.userId !== tokenUserId) {
-            return res.status(403).json({ message: "Not Authorized!" })
-        }
-
-        await prisma.post.delete({
-            where: { id, userId: tokenUserId }
-        })
-        res.status(200).json({ message: "Post Deleted Successfully!" })
-    } catch (err) {
-        // console.log(err)
-        res.status(500).json({ message: "Failed to get delete Post " })
+        return res.status(500).json({
+            message: "Failed to delete property",
+        });
     }
-}
+};

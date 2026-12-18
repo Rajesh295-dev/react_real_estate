@@ -1,0 +1,476 @@
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+v22.24.0
+1.22.22
+yarn run v1.22.22
+$ node --experimental-test-module-mocks --test tests/*.test.js
+TAP version 13
+# Token verification failed
+# Token verification failed
+# Token verification failed
+# Subtest: SEC-001 AUTH: missing cookies are rejected
+ok 1 - SEC-001 AUTH: missing cookies are rejected
+  ---
+  duration_ms: 0.518875
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: missing token is rejected
+ok 2 - SEC-001 AUTH: missing token is rejected
+  ---
+  duration_ms: 0.065459
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: empty token is rejected
+ok 3 - SEC-001 AUTH: empty token is rejected
+  ---
+  duration_ms: 0.052792
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: malformed JWT is rejected
+ok 4 - SEC-001 AUTH: malformed JWT is rejected
+  ---
+  duration_ms: 0.402917
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: incorrect signing secret is rejected
+ok 5 - SEC-001 AUTH: incorrect signing secret is rejected
+  ---
+  duration_ms: 1.645584
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: expired JWT is rejected
+ok 6 - SEC-001 AUTH: expired JWT is rejected
+  ---
+  duration_ms: 0.415416
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: valid synthetic JWT is accepted
+ok 7 - SEC-001 AUTH: valid synthetic JWT is accepted
+  ---
+  duration_ms: 0.272625
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: authenticated user identity is assigned
+ok 8 - SEC-001 AUTH: authenticated user identity is assigned
+  ---
+  duration_ms: 0.288625
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: admin defaults to false
+ok 9 - SEC-001 AUTH: admin defaults to false
+  ---
+  duration_ms: 0.72175
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: signed admin flag is preserved
+ok 10 - SEC-001 AUTH: signed admin flag is preserved
+  ---
+  duration_ms: 0.336584
+  type: 'test'
+  ...
+# Subtest: SEC-001 AUTH: authentication payload is not logged
+ok 11 - SEC-001 AUTH: authentication payload is not logged
+  ---
+  duration_ms: 0.148667
+  type: 'test'
+  ...
+# (node:58) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SEC-001 HTTP: GET /api/debug returns 404
+ok 12 - SEC-001 HTTP: GET /api/debug returns 404
+  ---
+  duration_ms: 62.906417
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: GET /api/set-cookie returns 404
+ok 13 - SEC-001 HTTP: GET /api/set-cookie returns 404
+  ---
+  duration_ms: 3.695
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: GET /api/get-cookie returns 404
+ok 14 - SEC-001 HTTP: GET /api/get-cookie returns 404
+  ---
+  duration_ms: 3.198166
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: GET /api/test-token returns 404
+ok 15 - SEC-001 HTTP: GET /api/test-token returns 404
+  ---
+  duration_ms: 1.42775
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: GET /api/test/should-be-logged-in returns 404
+ok 16 - SEC-001 HTTP: GET /api/test/should-be-logged-in returns 404
+  ---
+  duration_ms: 1.567792
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: GET /api/test/should-be-admin returns 404
+ok 17 - SEC-001 HTTP: GET /api/test/should-be-admin returns 404
+  ---
+  duration_ms: 1.158917
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: GET /api/users returns 404
+ok 18 - SEC-001 HTTP: GET /api/users returns 404
+  ---
+  duration_ms: 1.691375
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: health endpoint remains functional
+ok 19 - SEC-001 HTTP: health endpoint remains functional
+  ---
+  duration_ms: 3.639209
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: GET /api/users/profilePosts rejects missing token
+ok 20 - SEC-001 HTTP: GET /api/users/profilePosts rejects missing token
+  ---
+  duration_ms: 3.314583
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: GET /api/users/notification rejects missing token
+ok 21 - SEC-001 HTTP: GET /api/users/notification rejects missing token
+  ---
+  duration_ms: 1.356541
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: POST /api/users/save rejects missing token
+ok 22 - SEC-001 HTTP: POST /api/users/save rejects missing token
+  ---
+  duration_ms: 5.415416
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: PUT /api/users/synthetic-user-001 rejects missing token
+ok 23 - SEC-001 HTTP: PUT /api/users/synthetic-user-001 rejects missing token
+  ---
+  duration_ms: 1.5165
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: DELETE /api/users/synthetic-user-001 rejects missing token
+ok 24 - SEC-001 HTTP: DELETE /api/users/synthetic-user-001 rejects missing token
+  ---
+  duration_ms: 1.048916
+  type: 'test'
+  ...
+# Token verification failed
+# Subtest: SEC-001 HTTP: invalid JWT is rejected
+ok 25 - SEC-001 HTTP: invalid JWT is rejected
+  ---
+  duration_ms: 1.294625
+  type: 'test'
+  ...
+# Token verification failed
+# Subtest: SEC-001 HTTP: expired JWT is rejected
+ok 26 - SEC-001 HTTP: expired JWT is rejected
+  ---
+  duration_ms: 2.17425
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: cross-user update is rejected
+ok 27 - SEC-001 HTTP: cross-user update is rejected
+  ---
+  duration_ms: 2.0095
+  type: 'test'
+  ...
+# Subtest: SEC-001 HTTP: cross-user deletion is rejected
+ok 28 - SEC-001 HTTP: cross-user deletion is rejected
+  ---
+  duration_ms: 2.222083
+  type: 'test'
+  ...
+# Subtest: SEC-002 HTTP: obsolete property endpoint returns 404
+ok 29 - SEC-002 HTTP: obsolete property endpoint returns 404
+  ---
+  duration_ms: 0.720917
+  type: 'test'
+  ...
+# Subtest: SEC-002 HTTP: property 507f1f77bcf86cd799439011 uses Prisma lookup
+ok 30 - SEC-002 HTTP: property 507f1f77bcf86cd799439011 uses Prisma lookup
+  ---
+  duration_ms: 0.988292
+  type: 'test'
+  ...
+# Subtest: SEC-002 HTTP: property 12345678 uses Prisma lookup
+ok 31 - SEC-002 HTTP: property 12345678 uses Prisma lookup
+  ---
+  duration_ms: 0.759041
+  type: 'test'
+  ...
+# Subtest: SEC-003 HTTP: socket ticket requires authentication
+ok 32 - SEC-003 HTTP: socket ticket requires authentication
+  ---
+  duration_ms: 0.639042
+  type: 'test'
+  ...
+# Token verification failed
+# Subtest: SEC-003 HTTP: JWT without identity is rejected
+ok 33 - SEC-003 HTTP: JWT without identity is rejected
+  ---
+  duration_ms: 0.963625
+  type: 'test'
+  ...
+# Token verification failed
+# Subtest: SEC-003 HTTP: alternate JWT algorithm is rejected
+ok 34 - SEC-003 HTTP: alternate JWT algorithm is rejected
+  ---
+  duration_ms: 1.161792
+  type: 'test'
+  ...
+# Subtest: SEC-003 HTTP: malformed profile fields are rejected
+ok 35 - SEC-003 HTTP: malformed profile fields are rejected
+  ---
+  duration_ms: 1.169833
+  type: 'test'
+  ...
+# Subtest: SEC-003 HTTP: malformed property creation is rejected
+ok 36 - SEC-003 HTTP: malformed property creation is rejected
+  ---
+  duration_ms: 1.536667
+  type: 'test'
+  ...
+# Subtest: SEC-003 HTTP: property ownership-only update is rejected
+ok 37 - SEC-003 HTTP: property ownership-only update is rejected
+  ---
+  duration_ms: 1.560083
+  type: 'test'
+  ...
+# Subtest: SEC-003 HTTP: invalid message rejected before database access
+ok 38 - SEC-003 HTTP: invalid message rejected before database access
+  ---
+  duration_ms: 1.363708
+  type: 'test'
+  ...
+# Subtest: SEC-003 HTTP: weak socket signing secret rejected
+ok 39 - SEC-003 HTTP: weak socket signing secret rejected
+  ---
+  duration_ms: 1.102542
+  type: 'test'
+  ...
+# Subtest: SEC-003 HTTP: API issues scoped socket credential
+ok 40 - SEC-003 HTTP: API issues scoped socket credential
+  ---
+  duration_ms: 1.356458
+  type: 'test'
+  ...
+# Subtest: SEC-001: debug route /api/set-cookie must be removed
+ok 41 - SEC-001: debug route /api/set-cookie must be removed
+  ---
+  duration_ms: 0.601833
+  type: 'test'
+  ...
+# Subtest: SEC-001: debug route /api/get-cookie must be removed
+ok 42 - SEC-001: debug route /api/get-cookie must be removed
+  ---
+  duration_ms: 0.132416
+  type: 'test'
+  ...
+# Subtest: SEC-001: debug route /api/debug must be removed
+ok 43 - SEC-001: debug route /api/debug must be removed
+  ---
+  duration_ms: 0.056792
+  type: 'test'
+  ...
+# Subtest: SEC-001: debug route /api/test-token must be removed
+ok 44 - SEC-001: debug route /api/test-token must be removed
+  ---
+  duration_ms: 0.060083
+  type: 'test'
+  ...
+# Subtest: SEC-001: environment variables must not be exposed
+ok 45 - SEC-001: environment variables must not be exposed
+  ---
+  duration_ms: 0.092625
+  type: 'test'
+  ...
+# Subtest: SEC-001: test router must not be publicly mounted
+ok 46 - SEC-001: test router must not be publicly mounted
+  ---
+  duration_ms: 0.0795
+  type: 'test'
+  ...
+# Subtest: SEC-001: unrestricted user listing must be removed
+ok 47 - SEC-001: unrestricted user listing must be removed
+  ---
+  duration_ms: 0.074375
+  type: 'test'
+  ...
+# Subtest: SEC-001: embedded JWT must be removed
+ok 48 - SEC-001: embedded JWT must be removed
+  ---
+  duration_ms: 0.124208
+  type: 'test'
+  ...
+# Subtest: SEC-001: authentication payload must not be logged
+ok 49 - SEC-001: authentication payload must not be logged
+  ---
+  duration_ms: 0.381667
+  type: 'test'
+  ...
+# Subtest: SEC-001: health endpoint must remain registered
+ok 50 - SEC-001: health endpoint must remain registered
+  ---
+  duration_ms: 0.386167
+  type: 'test'
+  ...
+# Subtest: SEC-001: unsafe user retrieval controllers must be removed
+ok 51 - SEC-001: unsafe user retrieval controllers must be removed
+  ---
+  duration_ms: 0.215041
+  type: 'test'
+  ...
+# Subtest: SEC-002: obsolete external property endpoint is removed
+ok 52 - SEC-002: obsolete external property endpoint is removed
+  ---
+  duration_ms: 0.108584
+  type: 'test'
+  ...
+# Subtest: SEC-002: property detail requests use the MongoDB controller directly
+ok 53 - SEC-002: property detail requests use the MongoDB controller directly
+  ---
+  duration_ms: 0.141042
+  type: 'test'
+  ...
+# (node:69) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Transaction succeeds on first attempt
+ok 54 - Transaction succeeds on first attempt
+  ---
+  duration_ms: 0.79475
+  type: 'test'
+  ...
+# Subtest: P2034 retries with a fresh transaction
+ok 55 - P2034 retries with a fresh transaction
+  ---
+  duration_ms: 0.161916
+  type: 'test'
+  ...
+# Subtest: P2034 retry limit is three attempts
+ok 56 - P2034 retry limit is three attempts
+  ---
+  duration_ms: 0.241792
+  type: 'test'
+  ...
+# Subtest: P2002 is not automatically retried
+ok 57 - P2002 is not automatically retried
+  ---
+  duration_ms: 0.178042
+  type: 'test'
+  ...
+# Subtest: P2028 is not automatically retried
+ok 58 - P2028 is not automatically retried
+  ---
+  duration_ms: 0.06375
+  type: 'test'
+  ...
+# Subtest: P2025 is not automatically retried
+ok 59 - P2025 is not automatically retried
+  ---
+  duration_ms: 0.060875
+  type: 'test'
+  ...
+# Subtest: UNKNOWN_COMMIT_RESULT is not automatically retried
+ok 60 - UNKNOWN_COMMIT_RESULT is not automatically retried
+  ---
+  duration_ms: 0.118041
+  type: 'test'
+  ...
+# Subtest: Revision handles missing
+ok 61 - Revision handles missing
+  ---
+  duration_ms: 0.561208
+  type: 'test'
+  ...
+# Subtest: Revision handles null
+ok 62 - Revision handles null
+  ---
+  duration_ms: 0.277042
+  type: 'test'
+  ...
+# Subtest: Revision handles zero
+ok 63 - Revision handles zero
+  ---
+  duration_ms: 0.352333
+  type: 'test'
+  ...
+# Subtest: Revision handles existing
+ok 64 - Revision handles existing
+  ---
+  duration_ms: 0.058458
+  type: 'test'
+  ...
+# Subtest: Revision handles integer rollover
+ok 65 - Revision handles integer rollover
+  ---
+  duration_ms: 0.04275
+  type: 'test'
+  ...
+# Subtest: Invalid revision rejected: -1
+ok 66 - Invalid revision rejected: -1
+  ---
+  duration_ms: 0.079417
+  type: 'test'
+  ...
+# Subtest: Invalid revision rejected: 1.5
+ok 67 - Invalid revision rejected: 1.5
+  ---
+  duration_ms: 0.047458
+  type: 'test'
+  ...
+# Subtest: Invalid revision rejected: invalid
+ok 68 - Invalid revision rejected: invalid
+  ---
+  duration_ms: 0.041916
+  type: 'test'
+  ...
+# Subtest: Invalid revision rejected: 2147483648
+ok 69 - Invalid revision rejected: 2147483648
+  ---
+  duration_ms: 0.079042
+  type: 'test'
+  ...
+# Subtest: Invalid revision rejected: NaN
+ok 70 - Invalid revision rejected: NaN
+  ---
+  duration_ms: 0.083833
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 187.940792
+Done in 0.23s.

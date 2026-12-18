@@ -1,0 +1,139 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 81.29kB done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31
+#5 resolve docker.io/library/node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 done
+#5 extracting sha256:5253071eb43403aa847239c81e354ab7f008a222e5f909eb323f9db555504a95
+#5 extracting sha256:5253071eb43403aa847239c81e354ab7f008a222e5f909eb323f9db555504a95 0.6s done
+#5 DONE 0.7s
+
+#5 [1/7] FROM docker.io/library/node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31
+#5 extracting sha256:41e80db409d5b905f3c0d8228a2f82637b923bf2af30b11e87cb3b42e5e070d7
+#5 extracting sha256:41e80db409d5b905f3c0d8228a2f82637b923bf2af30b11e87cb3b42e5e070d7 0.2s done
+#5 DONE 0.9s
+
+#5 [1/7] FROM docker.io/library/node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31
+#5 extracting sha256:0c4d528de4b5383d96c1d03b858675d089f6dffcb1103cda3766265f17482fda
+#5 extracting sha256:0c4d528de4b5383d96c1d03b858675d089f6dffcb1103cda3766265f17482fda 0.8s done
+#5 DONE 1.7s
+
+#5 [1/7] FROM docker.io/library/node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31
+#5 extracting sha256:2c03d9aa9a1905fb45e7b36acefb5491f277937a31ccb4b4dc0ee0a5e546f835
+#5 extracting sha256:2c03d9aa9a1905fb45e7b36acefb5491f277937a31ccb4b4dc0ee0a5e546f835 2.2s done
+#5 DONE 3.8s
+
+#5 [1/7] FROM docker.io/library/node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31
+#5 extracting sha256:106d2c9df9dd1a5417ca8b13b9825a53a75fe050be09c4299ed315993512dc7e done
+#5 extracting sha256:9889e597d6b7b2884931787d92b0f263c748c68884ebf04b1fd81f92da003c98
+#5 extracting sha256:9889e597d6b7b2884931787d92b0f263c748c68884ebf04b1fd81f92da003c98 0.8s done
+#5 DONE 4.7s
+
+#5 [1/7] FROM docker.io/library/node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31
+#5 extracting sha256:6941d17efa6834bd51a677fe317c725e82bab6309b2ac25043e95f059b1d5dcc 0.0s done
+#5 extracting sha256:2fa9b93506e518a5d35f0f1b29f54b272b7b8e493a25399794d03ed977a6c853 done
+#5 DONE 4.7s
+
+#6 [2/7] RUN test "$(node --version)" = v22.24.0 && test "$(yarn --version)" = 1.22.22 && command -v python3 && command -v make && command -v gcc && command -v g++ && test -f /usr/local/include/node/node.h
+#6 0.190 /usr/bin/python3
+#6 0.190 /usr/bin/make
+#6 0.190 /usr/bin/gcc
+#6 0.190 /usr/bin/g++
+#6 DONE 0.4s
+
+#7 [3/7] WORKDIR /home/node
+#7 DONE 0.0s
+
+#8 [4/7] COPY --chown=node:node package.json yarn.lock ./
+#8 DONE 0.0s
+
+#9 [5/7] COPY --chown=node:node prisma/schema.prisma ./prisma/schema.prisma
+#9 DONE 0.0s
+
+#10 [6/7] RUN PUPPETEER_SKIP_DOWNLOAD=true npm_config_build_from_source=true npm_config_nodedir=/usr/local npm_config_python=/usr/bin/python3 yarn install --frozen-lockfile --non-interactive
+#10 0.164 yarn install v1.22.22
+#10 0.188 [1/4] Resolving packages...
+#10 0.220 [2/4] Fetching packages...
+#10 2.625 [3/4] Linking dependencies...
+#10 3.125 [4/4] Building fresh packages...
+#10 4.619 $ prisma generate
+#10 4.812 Prisma schema loaded from prisma/schema.prisma
+#10 4.970 
+#10 4.970 ✔ Generated Prisma Client (v5.13.0) to ./node_modules/@prisma/client in 36ms
+#10 4.970 
+#10 4.970 Start using Prisma Client in Node.js (See: https://pris.ly/d/client)
+#10 4.970 ```
+#10 4.970 import { PrismaClient } from '@prisma/client'
+#10 4.970 const prisma = new PrismaClient()
+#10 4.970 ```
+#10 4.970 or start using Prisma Client at the edge (See: https://pris.ly/d/accelerate)
+#10 4.970 ```
+#10 4.970 import { PrismaClient } from '@prisma/client/edge'
+#10 4.970 const prisma = new PrismaClient()
+#10 4.970 ```
+#10 4.970 
+#10 4.970 See other ways of importing Prisma Client: http://pris.ly/d/importing-client
+#10 4.970 
+#10 4.970 ┌────────────────────────────────────────────────────────────────┐
+#10 4.970 │  Supercharge your Prisma Client with global database caching,  │
+#10 4.970 │  scalable connection pooling and real-time database events.    │
+#10 4.970 │  Explore Prisma Accelerate: https://pris.ly/cli/-accelerate    │
+#10 4.970 │  Explore Prisma Pulse: https://pris.ly/cli/-pulse              │
+#10 4.970 └────────────────────────────────────────────────────────────────┘
+#10 4.970 
+#10 5.184 Done in 5.02s.
+#10 DONE 5.4s
+
+#11 [7/7] RUN ./node_modules/.bin/prisma generate && node -e 'const a=require("node:assert/strict"); a.equal(require("bcrypt/package.json").version,"5.1.1"); a.equal(require("@prisma/client/package.json").version,"5.13.0"); const b=require("bcrypt"); const h=b.hashSync("synthetic",10); a.ok(b.compareSync("synthetic",h)); a.ok(!b.compareSync("wrong",h));'
+#11 0.276 Prisma schema loaded from prisma/schema.prisma
+#11 0.438 
+#11 0.438 ✔ Generated Prisma Client (v5.13.0) to ./node_modules/@prisma/client in 36ms
+#11 0.438 
+#11 0.438 Start using Prisma Client in Node.js (See: https://pris.ly/d/client)
+#11 0.438 ```
+#11 0.438 import { PrismaClient } from '@prisma/client'
+#11 0.438 const prisma = new PrismaClient()
+#11 0.438 ```
+#11 0.438 or start using Prisma Client at the edge (See: https://pris.ly/d/accelerate)
+#11 0.438 ```
+#11 0.438 import { PrismaClient } from '@prisma/client/edge'
+#11 0.438 const prisma = new PrismaClient()
+#11 0.438 ```
+#11 0.438 
+#11 0.438 See other ways of importing Prisma Client: http://pris.ly/d/importing-client
+#11 0.438 
+#11 0.438 ┌────────────────────────────────────────────────────────────────┐
+#11 0.438 │  Supercharge your Prisma Client with global database caching,  │
+#11 0.438 │  scalable connection pooling and real-time database events.    │
+#11 0.438 │  Explore Prisma Accelerate: https://pris.ly/cli/-accelerate    │
+#11 0.438 │  Explore Prisma Pulse: https://pris.ly/cli/-pulse              │
+#11 0.438 └────────────────────────────────────────────────────────────────┘
+#11 0.438 
+#11 DONE 0.8s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 4.3s done
+#12 exporting manifest sha256:b613474a14d072faa2b459fa2125dab3e2f39c2a3714bc78dcbd32adb2e57b7d done
+#12 exporting config sha256:8e743e0f4e7c86bc5a83daf174dbf556b55c33fed2d48100e3e0f34a46241afa done
+#12 exporting attestation manifest sha256:7c12fd960e1395c9cbae74ed20bdd3921454ceb6a2928cef94476faf37aadf50 done
+#12 exporting manifest list sha256:e7df633bebfdf0fcb4abea6ee7805ee36bd66e830f9b279bec488203085b9232 done
+#12 naming to docker.io/library/reactestate-002-reproducible:br07 done
+#12 unpacking to docker.io/library/reactestate-002-reproducible:br07
+#12 unpacking to docker.io/library/reactestate-002-reproducible:br07 1.5s done
+#12 DONE 5.7s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/y0j8n88ue236173rfy2s7szok

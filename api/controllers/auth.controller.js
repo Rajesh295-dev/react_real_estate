@@ -73,7 +73,11 @@ export const login = async (req, res) => {
             { expiresIn: "7d", algorithm: "HS256" }
         );
 
-        const { password: userPassword, ...userInfo } = user;
+        const {
+            password: userPassword,
+            revision: internalRevision,
+            ...userInfo
+        } = user;
 
         // res.status(200).json({
         //     token,

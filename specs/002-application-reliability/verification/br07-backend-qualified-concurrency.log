@@ -1,0 +1,86 @@
+Synthetic database: reactestate_002_api_1797631615_30697_5794
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+Prisma schema loaded from prisma/schema.prisma
+The schema at /tmp/tmp.EUbFdGRjAw/api/prisma/schema.prisma is valid 🚀
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.13.0) to ./../../../home/node/node_modules/@prisma/client in 37ms
+
+Start using Prisma Client in Node.js (See: https://pris.ly/d/client)
+```
+import { PrismaClient } from '@prisma/client'
+const prisma = new PrismaClient()
+```
+or start using Prisma Client at the edge (See: https://pris.ly/d/accelerate)
+```
+import { PrismaClient } from '@prisma/client/edge'
+const prisma = new PrismaClient()
+```
+
+See other ways of importing Prisma Client: http://pris.ly/d/importing-client
+
+┌────────────────────────────────────────────────────────────────┐
+│  Supercharge your Prisma Client with global database caching,  │
+│  scalable connection pooling and real-time database events.    │
+│  Explore Prisma Accelerate: https://pris.ly/cli/-accelerate    │
+│  Explore Prisma Pulse: https://pris.ly/cli/-pulse              │
+└────────────────────────────────────────────────────────────────┘
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": MongoDB database "reactestate_002_api_1797631615_30697_5794" at "reactestate-002-mongo:27017"
+Applying the following changes:
+
+[+] Collection `User`
+[+] Collection `Post`
+[+] Collection `PostDetail`
+[+] Collection `SavedPost`
+[+] Collection `Chat`
+[+] Collection `Message`
+[+] Unique index `User_email_key` on ({"email":1})
+[+] Unique index `User_username_key` on ({"username":1})
+[+] Unique index `PostDetail_postId_key` on ({"postId":1})
+[+] Index `SavedPost_postId_idx` on ({"postId":1})
+[+] Unique index `SavedPost_userId_postId_key` on ({"userId":1,"postId":1})
+
+
+🚀  Your database indexes are now in sync with your Prisma schema. Done in 41ms
+
+PASS 1: Fresh isolated synthetic database
+PASS 2: Explicit save persists association
+PASS 3: Repeated save is idempotent
+PASS 4: Multiple users can save the same property
+PASS 5: One user can save multiple properties
+PASS 6: Unsave preserves unrelated associations
+PASS 7: Repeated unsave is idempotent
+PASS 8: Legacy toggle reverses persisted state
+PASS 9: Malformed property ID rejected
+PASS 10: Missing property rejected
+PASS 11: Nonexistent account rejected
+PASS 12: Existing MongoDB document with missing revision
+PASS 13: Existing MongoDB document with null revision
+PASS 14: Final association inventory is correct
+PASS 15: Concurrent same-pair saves remain unique
+PASS 16: Concurrent different-user saves are preserved
+PASS 17: Opposing concurrent operations complete
+PASS 18: Unauthorized deletion preserves property and saves
+PASS 19: Deletion removes previously saved associations
+PASS 20: Deleted property cannot acquire a new save
+PASS 21: Ten concurrent save/delete races leave no orphans
+PASS 22: Remaining associations reference existing records
+PASS 23: Missing and null User revisions remain compatible
+QUALIFIED CONCURRENCY PASS: 23/23

@@ -1,4 +1,4 @@
-import prisma from "../lib/prisma.js";
+import { withTransaction } from "../lib/transaction.js";
 import jwt from "jsonwebtoken";
 
 
@@ -17,36 +17,41 @@ export const addMessage = async (req, res) => {
         });
     }
     try {
-        const chat = await prisma.chat.findUnique({
-            where: {
-                id: chatId,
-                userIDs: {
-                    hasSome: [tokenUserId],
+        const result = await withTransaction(async (tx) => {
+            const chat = await tx.chat.findUnique({
+                where: {
+                    id: chatId,
+                    userIDs: {
+                        hasSome: [tokenUserId],
+                    },
                 },
-            },
 
-        });
-        if (!chat) return res.status(404).json({ message: "No any message" })
-        const message = await prisma.message.create({
-            data: {
-                text,
-                chatId,
-                userId: tokenUserId,
-            },
-        });
-
-        await prisma.chat.update({
-            where: {
-                id: chatId,
-                userIDs: {
-                    hasSome: [tokenUserId],
+            });
+            if (!chat) return null;
+            const message = await tx.message.create({
+                data: {
+                    text,
+                    chatId,
+                    userId: tokenUserId,
                 },
-            },
-            data: {
-                seenBy: [tokenUserId],
-                lastMessage: text,
-            },
+            });
+
+            await tx.chat.update({
+                where: {
+                    id: chatId,
+                    userIDs: {
+                        hasSome: [tokenUserId],
+                    },
+                },
+                data: {
+                    seenBy: [tokenUserId],
+                    lastMessage: text,
+                },
+            });
+            return { chat, message };
         });
+        if (!result) return res.status(404).json({ message: "No any message" });
+        const { chat, message } = result;
         const secret = process.env.SOCKET_SIGNING_SECRET;
         const recipientIds = chat.userIDs.filter(
             (id) => id !== tokenUserId

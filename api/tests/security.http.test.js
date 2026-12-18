@@ -311,7 +311,7 @@ test("SEC-002 HTTP: obsolete property endpoint returns 404", async () => {
 });
 
 for (const id of ["507f1f77bcf86cd799439011", "12345678"]) {
-    test(`SEC-002 HTTP: property ${id} uses Prisma lookup`, async () => {
+    test(`SEC-002 HTTP: property ${id} validates identifier before lookup`, async () => {
         expectedPropertyId = id;
         propertyLookups.length = 0;
 
@@ -323,7 +323,7 @@ for (const id of ["507f1f77bcf86cd799439011", "12345678"]) {
                 JSON.parse(response.body),
                 { message: "Post not found" }
             );
-            assert.deepEqual(propertyLookups, [id]);
+            assert.deepEqual(propertyLookups, id.length === 24 ? [id] : []);
         } finally {
             expectedPropertyId = null;
             propertyLookups.length = 0;

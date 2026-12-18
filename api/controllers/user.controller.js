@@ -1,6 +1,19 @@
 
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
+import {
+    withTransaction,
+    advanceUserRevision,
+} from "../lib/transaction.js";
+import {
+    privatePropertyResponse,
+    publicProperty,
+} from "../lib/propertyResponses.js";
+import {
+    mutateSavedProperty,
+    isObjectId,
+    SavedPropertyError,
+} from "../lib/savedProperties.js";
 
 export const updateUser = async (req, res) => {
     const id = req.params.id;
@@ -36,7 +49,11 @@ export const updateUser = async (req, res) => {
             },
         });
 
-        const { password: userPassword, ...rest } = updatedUser;
+        const {
+            password: userPassword,
+            revision: internalRevision,
+            ...rest
+        } = updatedUser;
 
         res.status(200).json(rest);
 
@@ -51,72 +68,131 @@ export const deleteUser = async (req, res) => {
     const tokenUserId = req.userId;
 
     if (id !== tokenUserId) {
-        return res.status(403).json({ message: "Not Authorized!" });
+        return res.status(403).json({
+            message: "Not Authorized!",
+        });
     }
 
+    if (!isObjectId(tokenUserId)) {
+        return res.status(401).json({
+            message: "Invalid session",
+        });
+    }
+
+    const userId = id.toLowerCase();
+
     try {
-        await prisma.user.delete({
-            where: { id },
+        await withTransaction(async (tx) => {
+            const user = await tx.user.findUnique({
+                where: { id: userId },
+                select: {
+                    id: true,
+                    revision: true,
+                },
+            });
+
+            if (!user) {
+                throw new SavedPropertyError(
+                    401,
+                    "Invalid session"
+                );
+            }
+
+            await advanceUserRevision(tx, user);
+
+            const ownedProperty = await tx.post.findFirst({
+                where: { userId },
+                select: { id: true },
+            });
+
+            const existingChat = await tx.chat.findFirst({
+                where: {
+                    userIDs: { has: userId },
+                },
+                select: { id: true },
+            });
+
+            if (ownedProperty || existingChat) {
+                throw new SavedPropertyError(
+                    409,
+                    "Account has existing properties or conversations"
+                );
+            }
+
+            await tx.savedPost.deleteMany({
+                where: { userId },
+            });
+
+            await tx.user.delete({
+                where: { id: userId },
+            });
         });
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "User Deleted Successfully!",
         });
-
-    } catch (err) {
-        console.log(err);
-        res.status(500).json({
-            message: "Failed to get delete User ",
-        });
-    }
-};
-
-export const savePost = async (req, res) => {
-    const postId = req.body.postId;
-    const tokenUserId = req.userId;
-
-    try {
-        const savedPost = await prisma.savedPost.findUnique({
-            where: {
-                userId_postId: {
-                    userId: tokenUserId,
-                    postId,
-                },
-            },
-        });
-
-        if (savedPost) {
-            await prisma.savedPost.delete({
-                where: {
-                    id: savedPost.id,
-                },
-            });
-
-            res.status(200).json({
-                message: "saved post removed Successfully!",
-            });
-        } else {
-            await prisma.savedPost.create({
-                data: {
-                    userId: tokenUserId,
-                    postId,
-                },
-            });
-
-            res.status(200).json({
-                message: "saved post  Successfully!",
+    } catch (error) {
+        if (error instanceof SavedPropertyError) {
+            return res.status(error.status).json({
+                message: error.message,
             });
         }
 
-    } catch (err) {
-        res.status(500).json({
+        return res.status(500).json({
             message: "Failed to get delete User ",
         });
     }
 };
 
+const handleSavedProperty = async (
+    req,
+    res,
+    operation,
+    legacy = false
+) => {
+    res.set("Cache-Control", "private, no-store");
+
+    try {
+        const result = await mutateSavedProperty(
+            req.userId,
+            legacy ? req.body?.postId : req.params.postId,
+            operation
+        );
+
+        if (legacy) {
+            return res.status(200).json({
+                message: result.isSaved
+                    ? "saved post  Successfully!"
+                    : "saved post removed Successfully!",
+            });
+        }
+
+        return res.status(200).json(result);
+    } catch (error) {
+        if (error instanceof SavedPropertyError) {
+            return res.status(error.status).json({
+                message: error.message,
+            });
+        }
+
+        return res.status(500).json({
+            message: "Failed to update saved property",
+        });
+    }
+};
+
+export const savePost = (req, res) =>
+    handleSavedProperty(req, res, "toggle", true);
+
+export const putSavedPost = (req, res) =>
+    handleSavedProperty(req, res, "save");
+
+export const deleteSavedPost = (req, res) =>
+    handleSavedProperty(req, res, "unsave");
+
 export const profilePosts = async (req, res) => {
     const tokenUserId = req.userId;
+    privatePropertyResponse(res);
 
 
 
@@ -136,10 +212,22 @@ export const profilePosts = async (req, res) => {
             },
         });
 
-        const savedPosts = saved.map((item) => item.post);
+        const savedIds = new Set(
+            saved.map((item) => item.postId)
+        );
+
+        const savedPosts = saved.map((item) => ({
+            ...publicProperty(item.post),
+            isSaved: true,
+        }));
+
+        const annotatedUserPosts = userPosts.map((post) => ({
+            ...publicProperty(post),
+            isSaved: savedIds.has(post.id),
+        }));
 
         res.status(200).json({
-            userPosts,
+            userPosts: annotatedUserPosts,
             savedPosts,
         });
 

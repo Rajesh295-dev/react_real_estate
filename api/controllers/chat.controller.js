@@ -1,4 +1,12 @@
 import prisma from "../lib/prisma.js";
+import {
+    withTransaction,
+    advanceUserRevision,
+} from "../lib/transaction.js";
+import {
+    isObjectId,
+    SavedPropertyError,
+} from "../lib/savedProperties.js";
 
 export const getChats = async (req, res) => {
     const tokenUserId = req.userId;
@@ -90,23 +98,66 @@ export const getChat = async (req, res) => {
 }
 
 export const postChat = async (req, res) => {
+    if (!isObjectId(req.userId)) {
+        return res.status(401).json({
+            message: "Invalid session",
+        });
+    }
 
-    const tokenUserId = req.userId
+    if (!isObjectId(req.body?.receiverId)) {
+        return res.status(400).json({
+            message: "Invalid receiver ID",
+        });
+    }
+
+    const senderId = req.userId.toLowerCase();
+    const receiverId = req.body.receiverId.toLowerCase();
 
     try {
+        const newChat = await withTransaction(async tx => {
+            // Acquire participant fences in stable order.
+            const participantIds = [
+                ...new Set([senderId, receiverId]),
+            ].sort();
 
-        const newChat = await prisma.chat.create({
-            data: {
-                userIDs: [tokenUserId, req.body.receiverId]
+            for (const id of participantIds) {
+                const user = await tx.user.findUnique({
+                    where: { id },
+                    select: { id: true, revision: true },
+                });
+
+                if (!user) {
+                    throw new SavedPropertyError(
+                        id === senderId ? 401 : 404,
+                        id === senderId
+                            ? "Invalid session"
+                            : "Receiver not found"
+                    );
+                }
+
+                await advanceUserRevision(tx, user);
             }
-        });
-        res.status(200).json(newChat)
 
-    } catch (err) {
-        console.log(err)
-        res.status(500).json({ message: "Failed to post Chats " })
+            return tx.chat.create({
+                data: {
+                    userIDs: [senderId, receiverId],
+                },
+            });
+        });
+
+        return res.status(200).json(newChat);
+    } catch (error) {
+        if (error instanceof SavedPropertyError) {
+            return res.status(error.status).json({
+                message: error.message,
+            });
+        }
+
+        return res.status(500).json({
+            message: "Failed to post Chats ",
+        });
     }
-}
+};
 
 export const readChat = async (req, res) => {
     const tokenUserId = req.userId;
