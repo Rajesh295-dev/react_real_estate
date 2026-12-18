@@ -1,0 +1,277 @@
+
+import { test, before, after, afterEach, mock } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import jwt from "jsonwebtoken";
+
+const TEST_SECRET = randomBytes(32).toString("hex");
+const TEST_USER_ID = "synthetic-user-001";
+const OTHER_USER_ID = "synthetic-user-002";
+
+const unexpectedCalls = [];
+
+let server;
+let baseURL;
+
+const originalSecret = process.env.JWT_SECRET_KEY;
+const originalClientURL = process.env.CLIENT_URL;
+
+function blockedDependency(name) {
+    return new Proxy(Object.create(null), {
+        get(_target, property) {
+            const operation = `${name}.${String(property)}`;
+
+            unexpectedCalls.push(operation);
+
+            throw new Error(
+                `Unexpected infrastructure access: ${operation}`
+            );
+        },
+    });
+}
+
+// Prevent database access.
+mock.module(
+    new URL("../lib/prisma.js", import.meta.url),
+    {
+        defaultExport: blockedDependency("Prisma"),
+    }
+);
+
+// Prevent native password operations.
+mock.module("bcrypt", {
+    defaultExport: blockedDependency("bcrypt"),
+});
+
+// Prevent external HTTP requests.
+mock.module("axios", {
+    defaultExport: blockedDependency("Axios"),
+});
+
+before(async () => {
+    process.env.JWT_SECRET_KEY = TEST_SECRET;
+    process.env.CLIENT_URL = "http://localhost";
+
+    const { default: app } = await import("../app.js");
+
+    server = app.listen(0, "127.0.0.1");
+
+    await once(server, "listening");
+
+    baseURL = `http://127.0.0.1:${server.address().port}`;
+});
+
+afterEach(() => {
+    const calls = unexpectedCalls.splice(0);
+
+    assert.deepEqual(
+        calls,
+        [],
+        "Unexpected infrastructure access occurred"
+    );
+});
+
+after(async () => {
+    try {
+        if (server) {
+            await new Promise((resolve, reject) => {
+                server.close((error) => {
+                    if (error) {
+                        reject(error);
+                    } else {
+                        resolve();
+                    }
+                });
+            });
+        }
+    } finally {
+        mock.restoreAll();
+
+        if (originalSecret === undefined) {
+            delete process.env.JWT_SECRET_KEY;
+        } else {
+            process.env.JWT_SECRET_KEY = originalSecret;
+        }
+
+        if (originalClientURL === undefined) {
+            delete process.env.CLIENT_URL;
+        } else {
+            process.env.CLIENT_URL = originalClientURL;
+        }
+    }
+});
+
+function createToken(options = {}) {
+    return jwt.sign(
+        {
+            id: TEST_USER_ID,
+            isAdmin: false,
+        },
+        TEST_SECRET,
+        {
+            expiresIn: "5m",
+            ...options,
+        }
+    );
+}
+
+async function request(
+    path,
+    { method = "GET", token, body } = {}
+) {
+    const headers = {};
+
+    if (token !== undefined) {
+        headers.Cookie = `token=${token}`;
+    }
+
+    if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    const response = await fetch(`${baseURL}${path}`, {
+        method,
+        headers,
+        body: body === undefined
+            ? undefined
+            : JSON.stringify(body),
+        redirect: "manual",
+        signal: AbortSignal.timeout(5000),
+    });
+
+    return {
+        status: response.status,
+        headers: response.headers,
+        body: await response.text(),
+    };
+}
+
+const removedEndpoints = [
+    "/api/debug",
+    "/api/set-cookie",
+    "/api/get-cookie",
+    "/api/test-token",
+    "/api/test/should-be-logged-in",
+    "/api/test/should-be-admin",
+    "/api/users",
+];
+
+for (const endpoint of removedEndpoints) {
+    test(`SEC-001 HTTP: GET ${endpoint} returns 404`, async () => {
+        const response = await request(endpoint);
+
+        assert.equal(response.status, 404);
+        assert.equal(response.headers.get("set-cookie"), null);
+    });
+}
+
+test("SEC-001 HTTP: health endpoint remains functional", async () => {
+    const response = await request("/api/health");
+
+    assert.equal(response.status, 200);
+
+    assert.deepEqual(
+        JSON.parse(response.body),
+        { status: "OK" }
+    );
+});
+
+const protectedEndpoints = [
+    {
+        method: "GET",
+        path: "/api/users/profilePosts",
+    },
+    {
+        method: "GET",
+        path: "/api/users/notification",
+    },
+    {
+        method: "POST",
+        path: "/api/users/save",
+        body: { postId: "synthetic-post-001" },
+    },
+    {
+        method: "PUT",
+        path: `/api/users/${TEST_USER_ID}`,
+        body: { username: "synthetic-user" },
+    },
+    {
+        method: "DELETE",
+        path: `/api/users/${TEST_USER_ID}`,
+    },
+];
+
+for (const endpoint of protectedEndpoints) {
+    test(
+        `SEC-001 HTTP: ${endpoint.method} ${endpoint.path} rejects missing token`,
+        async () => {
+            const response = await request(endpoint.path, {
+                method: endpoint.method,
+                body: endpoint.body,
+            });
+
+            assert.equal(response.status, 401);
+
+            assert.deepEqual(
+                JSON.parse(response.body),
+                { message: "Token is missing" }
+            );
+        }
+    );
+}
+
+test("SEC-001 HTTP: invalid JWT is rejected", async () => {
+    const response = await request(
+        "/api/users/profilePosts",
+        { token: "invalid-synthetic-token" }
+    );
+
+    assert.equal(response.status, 403);
+});
+
+test("SEC-001 HTTP: expired JWT is rejected", async () => {
+    const response = await request(
+        "/api/users/profilePosts",
+        { token: createToken({ expiresIn: -60 }) }
+    );
+
+    assert.equal(response.status, 403);
+});
+
+test("SEC-001 HTTP: cross-user update is rejected", async () => {
+    const response = await request(
+        `/api/users/${OTHER_USER_ID}`,
+        {
+            method: "PUT",
+            token: createToken(),
+            body: {
+                username: "unauthorized-update",
+            },
+        }
+    );
+
+    assert.equal(response.status, 403);
+
+    assert.deepEqual(
+        JSON.parse(response.body),
+        { message: "Not Authorized!" }
+    );
+});
+
+test("SEC-001 HTTP: cross-user deletion is rejected", async () => {
+    const response = await request(
+        `/api/users/${OTHER_USER_ID}`,
+        {
+            method: "DELETE",
+            token: createToken(),
+        }
+    );
+
+    assert.equal(response.status, 403);
+
+    assert.deepEqual(
+        JSON.parse(response.body),
+        { message: "Not Authorized!" }
+    );
+});
