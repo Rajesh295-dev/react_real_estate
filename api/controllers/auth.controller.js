@@ -2,6 +2,13 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma.js";
 
+const cookieOptions = () => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+});
+
 export const register = async (req, res) => {
     const { username, password, email, } = (req.body);
     // console.log(req.body)
@@ -63,7 +70,7 @@ export const login = async (req, res) => {
                 isAdmin: false,
             },
             process.env.JWT_SECRET_KEY,
-            { expiresIn: age }
+            { expiresIn: "7d", algorithm: "HS256" }
         );
 
         const { password: userPassword, ...userInfo } = user;
@@ -74,11 +81,8 @@ export const login = async (req, res) => {
         // });
 
         res.cookie("token", token, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "None",
+            ...cookieOptions(),
             maxAge: age,
-            domain: ".reactestate.site",
         })
             .status(200)
             .json(userInfo);
@@ -96,5 +100,32 @@ export const login = async (req, res) => {
 
 export const logout = (req, res) => {
     //db operations
-    res.clearCookie("token").status(200).json({ message: "Logout Successfully!" })
+    res.clearCookie("token", cookieOptions()).status(200).json({ message: "Logout Successfully!" })
 }
+
+export const socketTicket = (req, res) => {
+    const secret = process.env.SOCKET_SIGNING_SECRET;
+
+    if (!secret || Buffer.byteLength(secret) < 32) {
+        return res.status(503).json({
+            message: "Messaging service unavailable"
+        });
+    }
+
+    const ticket = jwt.sign(
+        {
+            sub: req.userId,
+            purpose: "socket-connect",
+        },
+        secret,
+        {
+            algorithm: "HS256",
+            audience: "reactestate-socket",
+            issuer: "reactestate-api",
+            expiresIn: "5m",
+        }
+    );
+
+    res.set("Cache-Control", "no-store");
+    return res.status(200).json({ ticket });
+};

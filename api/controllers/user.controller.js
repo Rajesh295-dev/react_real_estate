@@ -5,10 +5,18 @@ import bcrypt from "bcrypt";
 export const updateUser = async (req, res) => {
     const id = req.params.id;
     const tokenUserId = req.userId;
-    const { password, avatar, ...inputs } = req.body;
+    const { password, avatar, username, email } = req.body || {};
 
     if (id !== tokenUserId) {
         return res.status(403).json({ message: "Not Authorized!" });
+    }
+
+    if ([password, avatar, username, email].some(
+        (value) => value !== undefined && typeof value !== "string"
+    )) {
+        return res.status(400).json({
+            message: "Invalid profile fields"
+        });
     }
 
     let updatedPassword = null;
@@ -21,7 +29,8 @@ export const updateUser = async (req, res) => {
         const updatedUser = await prisma.user.update({
             where: { id },
             data: {
-                ...inputs,
+                ...(username !== undefined && { username }),
+                ...(email !== undefined && { email }),
                 ...(updatedPassword && { password: updatedPassword }),
                 ...(avatar && { avatar }),
             },
@@ -33,7 +42,7 @@ export const updateUser = async (req, res) => {
 
     } catch (err) {
         console.log(err);
-        req.status(500).json({ message: "Failed to update User " });
+        res.status(500).json({ message: "Failed to update User " });
     }
 };
 
@@ -56,7 +65,7 @@ export const deleteUser = async (req, res) => {
 
     } catch (err) {
         console.log(err);
-        req.status(500).json({
+        res.status(500).json({
             message: "Failed to get delete User ",
         });
     }
@@ -109,7 +118,7 @@ export const savePost = async (req, res) => {
 export const profilePosts = async (req, res) => {
     const tokenUserId = req.userId;
 
-    console.log("Token userId received:", tokenUserId);
+
 
     try {
         const userPosts = await prisma.post.findMany({

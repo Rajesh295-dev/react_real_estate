@@ -62,9 +62,18 @@ export const getChat = async (req, res) => {
             }
         });
 
+        if (!chat) {
+            return res.status(404).json({
+                message: "Chat not found"
+            });
+        }
+
         await prisma.chat.update({
             where: {
-                id: req.params.id
+                id: req.params.id,
+                userIDs: {
+                    hasSome: [tokenUserId]
+                }
             },
             data: {
                 seenBy: {

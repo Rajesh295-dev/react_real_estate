@@ -263,3 +263,20 @@ Software Engineer | Full-Stack Development
 
 - [GitHub](https://github.com/Rajesh295-dev)
 - [LinkedIn](https://www.linkedin.com/in/rajesh-gautam-dev/)
+
+
+### Secure real-time messaging
+
+Configure the same dedicated SOCKET_SIGNING_SECRET in api/.env
+and socket/.env. Generate a new value with `openssl rand -hex 32`.
+
+Use at least 32 bytes and do not reuse the JWT signing secret.
+Configure CORS_ORIGIN for the socket service.
+Never commit actual environment files.
+
+The API issues short-lived connection and message-delivery
+credentials. The socket service validates identity, purpose,
+signed recipients, expiration and duplicate delivery.
+
+Local verification includes 53 backend regression tests
+and 10 authenticated socket integration checks.

@@ -1,6 +1,12 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { io } from "socket.io-client";
 import { AuthContext } from "./AuthContext";
+import apiRequest from "../library/apiRequest";
 
 const socketUrl =
   import.meta.env.VITE_SOCKET_URL || "http://localhost:4000";
@@ -9,43 +15,70 @@ export const SocketContext = createContext();
 
 export const SocketContextProvider = ({ children }) => {
   const { currentUser } = useContext(AuthContext);
+  const userId = currentUser?.id;
   const [socket, setSocket] = useState(null);
 
   useEffect(() => {
-    // Initialize the socket
-    const newSocket = io(socketUrl, {
-      reconnection: true, // Allow reconnection attempts
-      reconnectionAttempts: 5, // Limit reconnection attempts
-      timeout: 10000, // Connection timeout
+    setSocket(null);
+
+    if (!userId) return;
+
+    let disposed = false;
+    let renewalTimer;
+
+    const connection = io(socketUrl, {
+      autoConnect: false,
+      reconnection: true,
+      reconnectionAttempts: 5,
+      timeout: 10000,
+      auth: async (callback) => {
+        try {
+          const { data } = await apiRequest.post(
+            "/auth/socket-ticket"
+          );
+
+          if (!disposed) {
+            callback({ ticket: data.ticket });
+          }
+        } catch {
+          if (!disposed) callback({});
+        }
+      },
     });
 
-    // Listen for connection errors
-    newSocket.on("connect_error", (err) => {
-      console.error("Socket connection error:", err.message);
-      newSocket.disconnect(); // Gracefully stop further attempts
+    connection.on("connect", () => {
+      clearTimeout(renewalTimer);
+
+      renewalTimer = setTimeout(() => {
+        if (!disposed) {
+          connection.disconnect();
+          connection.connect();
+        }
+      }, 4 * 60 * 1000);
     });
 
-    // Listen for disconnection
-    newSocket.on("disconnect", () => {
-      console.warn("Socket disconnected.");
+    connection.on("disconnect", (reason) => {
+      clearTimeout(renewalTimer);
+
+      if (!disposed && reason === "io server disconnect") {
+        connection.connect();
+      }
     });
 
-    // Set the socket instance
-    setSocket(newSocket);
+    connection.on("connect_error", () => {
+      console.warn("Messaging connection unavailable.");
+    });
 
-    // Clean up on unmount
+    setSocket(connection);
+    connection.connect();
+
     return () => {
-      newSocket.disconnect();
-      newSocket.off();
+      disposed = true;
+      clearTimeout(renewalTimer);
+      connection.off();
+      connection.disconnect();
     };
-  }, []);
-
-  useEffect(() => {
-    // Emit the "newUser" event only if the socket is connected
-    if (currentUser && socket?.connected) {
-      socket.emit("newUser", currentUser.id);
-    }
-  }, [currentUser, socket]);
+  }, [userId]);
 
   return (
     <SocketContext.Provider value={{ socket }}>

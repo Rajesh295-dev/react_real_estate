@@ -38,12 +38,18 @@ function Chat({ chats }) {
     if (!text) return;
     try {
       const res = await apiRequest.post("/messages/" + chat.id, { text });
-      setChat((prev) => ({ ...prev, messages: [...prev.messages, res.data] }));
+      const { deliveryTicket, ...message } = res.data;
+
+      setChat((prev) => ({
+        ...prev,
+        messages: [...prev.messages, message],
+      }));
+
       e.target.reset();
-      socket.emit("sendMessage", {
-        receiverId: chat.receiver.id,
-        data: res.data,
-      });
+
+      if (socket?.connected && deliveryTicket) {
+        socket.emit("sendMessage", { deliveryTicket });
+      }
     } catch (err) {
       console.log(err);
     }
@@ -66,7 +72,7 @@ function Chat({ chats }) {
       });
     }
     return () => {
-      socket.off("getMessage");
+      socket?.off("getMessage");
     };
   }, [socket, chat]);
 

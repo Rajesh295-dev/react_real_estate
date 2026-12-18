@@ -330,3 +330,139 @@ for (const id of ["507f1f77bcf86cd799439011", "12345678"]) {
         }
     });
 }
+
+
+test("SEC-003 HTTP: socket ticket requires authentication", async () => {
+    const response = await request("/api/auth/socket-ticket", {
+        method: "POST",
+    });
+
+    assert.equal(response.status, 401);
+});
+
+test("SEC-003 HTTP: JWT without identity is rejected", async () => {
+    const token = jwt.sign({}, TEST_SECRET, {
+        expiresIn: "5m",
+    });
+
+    const response = await request("/api/users/profilePosts", {
+        token,
+    });
+
+    assert.equal(response.status, 403);
+});
+
+test("SEC-003 HTTP: alternate JWT algorithm is rejected", async () => {
+    const response = await request("/api/users/profilePosts", {
+        token: createToken({ algorithm: "HS384" }),
+    });
+
+    assert.equal(response.status, 403);
+});
+
+test("SEC-003 HTTP: malformed profile fields are rejected", async () => {
+    const response = await request(`/api/users/${TEST_USER_ID}`, {
+        method: "PUT",
+        token: createToken(),
+        body: {
+            username: { set: "unexpected-operation" },
+        },
+    });
+
+    assert.equal(response.status, 400);
+});
+
+test("SEC-003 HTTP: malformed property creation is rejected", async () => {
+    const response = await request("/api/posts", {
+        method: "POST",
+        token: createToken(),
+        body: {
+            postData: [],
+            postDetail: {},
+        },
+    });
+
+    assert.equal(response.status, 400);
+});
+
+test("SEC-003 HTTP: property ownership-only update is rejected", async () => {
+    const response = await request("/api/posts/synthetic-post", {
+        method: "PUT",
+        token: createToken(),
+        body: {
+            userId: OTHER_USER_ID,
+        },
+    });
+
+    assert.equal(response.status, 400);
+});
+
+test("SEC-003 HTTP: invalid message rejected before database access", async () => {
+    const response = await request("/api/messages/synthetic-chat", {
+        method: "POST",
+        token: createToken(),
+        body: {
+            text: { unexpected: true },
+        },
+    });
+
+    assert.equal(response.status, 400);
+});
+
+test("SEC-003 HTTP: weak socket signing secret rejected", async () => {
+    const original = process.env.SOCKET_SIGNING_SECRET;
+
+    try {
+        process.env.SOCKET_SIGNING_SECRET = "weak";
+
+        const response = await request("/api/auth/socket-ticket", {
+            method: "POST",
+            token: createToken(),
+        });
+
+        assert.equal(response.status, 503);
+    } finally {
+        if (original === undefined) {
+            delete process.env.SOCKET_SIGNING_SECRET;
+        } else {
+            process.env.SOCKET_SIGNING_SECRET = original;
+        }
+    }
+});
+
+test("SEC-003 HTTP: API issues scoped socket credential", async () => {
+    const original = process.env.SOCKET_SIGNING_SECRET;
+    const secret = randomBytes(48).toString("hex");
+
+    try {
+        process.env.SOCKET_SIGNING_SECRET = secret;
+
+        const response = await request("/api/auth/socket-ticket", {
+            method: "POST",
+            token: createToken(),
+        });
+
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+
+        const { ticket } = JSON.parse(response.body);
+
+        const payload = jwt.verify(ticket, secret, {
+            algorithms: ["HS256"],
+            audience: "reactestate-socket",
+            issuer: "reactestate-api",
+        });
+
+        assert.equal(payload.sub, TEST_USER_ID);
+        assert.equal(payload.purpose, "socket-connect");
+        assert.equal(payload.exp - payload.iat, 300);
+
+        assert.throws(() => jwt.verify(ticket, TEST_SECRET));
+    } finally {
+        if (original === undefined) {
+            delete process.env.SOCKET_SIGNING_SECRET;
+        } else {
+            process.env.SOCKET_SIGNING_SECRET = original;
+        }
+    }
+});

@@ -10,9 +10,16 @@ export const verifyToken = (req, res, next) => {
         });
     }
 
-    jwt.verify(token, process.env.JWT_SECRET_KEY, (err, payload) => {
-        if (err) {
-            console.error("Token verification error:", err.message);
+    jwt.verify(
+        token,
+        process.env.JWT_SECRET_KEY,
+        { algorithms: ["HS256"] },
+        (err, payload) => {
+        if (err ||
+            !payload ||
+            typeof payload.id !== "string" ||
+            !payload.id.trim()) {
+            console.error("Token verification failed");
 
             return res.status(403).json({
                 message: "Token is invalid or expired",
