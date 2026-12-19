@@ -11,7 +11,8 @@
     width: 100%;
     background-color: white;
     z-index: 1;
-    padding: 10px;
+    padding: 12px 24px;
+    box-sizing: border-box;
     box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
     position: sticky; // Keeps the filter bar fixed at the top
     top: 0;
@@ -107,7 +108,7 @@
   }
 }
 
-.listPage { height: calc(100dvh - 100px); padding-bottom: 16px; }
+.listPage { height: calc(100dvh - 64px); padding-bottom: 16px; }
 .listPage .contentArea .listContainer .wrapper { height: auto; overflow: visible; }
 .listPage .mapListToggle { background: #0f766e; border-radius: 10px; }
 @media (max-width: 767px) { .listPage { height: auto; min-height: 75vh; padding-bottom: 80px; } .listPage .contentArea { flex-direction: column; overflow: visible; } .listPage .contentArea .mapContainer { min-height: 420px; } .listPage .mapListToggle { display: flex; } .listPage .filterBar { position: static; } }

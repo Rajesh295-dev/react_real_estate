@@ -17,10 +17,9 @@ function Navbar() {
     <nav className="nav">
       <div className="left">
         <Link to="/" className="logo" aria-label="ReactEstate home">
-          <span> ReactEstate </span>
+          <span>ReactEstate</span>
 
         </Link>
-        <Link to="">Home</Link>
         <Link to="/list">Explore properties</Link>
 
       </div>

@@ -1,12 +1,330 @@
-@use "../../styles/tokens" as t;
-.homePage { padding: clamp(16px, 4vw, 56px); }
-.estateHero { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: center; background: white; border-radius: 16px; padding: clamp(20px, 4vw, 48px); }
-.estateHero h1 { font-size: clamp(32px, 5vw, 64px); line-height: 1.08; margin: 16px 0; }
-.estateHero p { margin-bottom: 24px; line-height: 1.6; }
-.estateHero .eyebrow { color: t.$primary; font-weight: 700; font-size: 13px; letter-spacing: .08em; }
-.estateHero > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; }
-.estateSteps { margin-top: 40px; }
-.estateSteps > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
-.estateSteps article { padding: 24px; background: white; border: 1px solid #e2e8f0; border-radius: 16px; }
-.estateSteps p { margin-top: 12px; line-height: 1.6; }
-@media (max-width: 767px) { .estateHero, .estateSteps > div { grid-template-columns: 1fr; } }
+.homePage {
+  width: 100%;
+  min-width: 0;
+
+  .estateVideoHero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - 64px);
+    padding: 64px clamp(24px, 7vw, 110px);
+    box-sizing: border-box;
+    background: #172b29 url("/feature3.webp") center / cover no-repeat;
+    overflow: hidden;
+  }
+
+  .estateBackgroundVideo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    pointer-events: none;
+  }
+
+  .estateVideoOverlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(8, 20, 24, 0.82),
+      rgba(8, 20, 24, 0.48) 65%,
+      rgba(8, 20, 24, 0.22)
+    );
+    z-index: -1;
+  }
+
+  .estateHeroContent {
+    width: 100%;
+    max-width: 760px;
+    color: white;
+  }
+
+  .estateEyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 72px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+
+  .estateHeroDescription {
+    max-width: 580px;
+    font-size: clamp(16px, 1.4vw, 20px);
+    line-height: 1.6;
+    margin-bottom: 32px;
+    color: #f1f5f9;
+  }
+
+  @media (max-width: 767px) {
+    .estateVideoHero {
+      min-height: 75svh;
+      padding: 48px 20px;
+    }
+
+    .estateVideoOverlay {
+      background: rgba(8, 20, 24, 0.65);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .estateBackgroundVideo {
+      display: none;
+    }
+  }
+}
+
+.homePage {
+  .estateCategories,
+  .estateJourney {
+    padding: 64px clamp(24px, 6vw, 100px);
+  }
+
+  .estateCategories {
+    background: #ffffff;
+  }
+
+  .estateSectionHeading {
+    text-align: center;
+    margin-bottom: 36px;
+    color: #475569;
+
+    h2 {
+      color: #0f172a;
+      font-size: clamp(26px, 3vw, 36px);
+      line-height: 1.25;
+      margin: 12px 0;
+      letter-spacing: -0.8px;
+    }
+  }
+
+  .estateSectionLabel {
+    color: #0f766e;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+  }
+
+  .estateCategoryGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .estateCategoryCard {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 280px;
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: #24433e;
+    background-position: center;
+    background-size: cover;
+    text-decoration: none;
+    color: white;
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+    }
+
+    &:focus-visible {
+      outline: 3px solid #0f766e;
+      outline-offset: 4px;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        transparent,
+        rgba(8, 20, 24, 0.92)
+      );
+    }
+
+    &.apartment {
+      background-color: #345b57;
+      background-image: url("/Apartments.jpeg");
+    }
+
+    &.house {
+      background-color: #435e4b;
+      background-image: url("/Houses.jpeg");
+    }
+
+    &.condo {
+      background-color: #40566b;
+      background-image: url("/Condos.jpeg");
+    }
+
+    &.land {
+      background-color: #526544;
+      background-image: url("/land.jpeg");
+    }
+  }
+
+  .estateCategoryContent {
+    position: relative;
+    padding: 24px;
+    width: 100%;
+
+    h3 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    span {
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+
+  .estateJourney {
+    background: #f5f8f7;
+  }
+
+  .estateJourneyGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+
+    article {
+      background: white;
+      border: 1px solid #dfe7e4;
+      border-radius: 14px;
+      padding: clamp(24px, 3vw, 40px);
+
+      h3 {
+        font-size: 26px;
+        color: #0f172a;
+        margin: 16px 0;
+      }
+
+      p {
+        color: #475569;
+        line-height: 1.7;
+        margin-bottom: 28px;
+      }
+    }
+  }
+
+  .estateAction {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    background: #0f766e;
+    color: white;
+    border: 1px solid #0f766e;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &.secondary {
+      background: white;
+      color: #0f766e;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .estateCategoryGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .estateCategories,
+    .estateJourney {
+      padding: 40px 20px;
+    }
+
+    .estateCategoryGrid,
+    .estateJourneyGrid {
+      grid-template-columns: 1fr;
+    }
+
+    .estateCategoryCard {
+      min-height: 220px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .estateCategoryCard {
+      transition: none;
+
+      &:hover {
+        transform: none;
+      }
+    }
+  }
+}
+
+.homePage {
+  .estateCategories,
+  .estateJourney {
+    padding: 48px clamp(20px, 5vw, 80px);
+  }
+
+  .estateCategoryGrid,
+  .estateJourneyGrid {
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .estateCategoryCard {
+    min-height: 300px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+
+    &::before {
+      background: linear-gradient(
+        180deg,
+        rgba(8, 20, 24, 0.05) 10%,
+        rgba(8, 20, 24, 0.45) 50%,
+        rgba(8, 20, 24, 0.92) 100%
+      );
+    }
+  }
+
+  .estateJourneyGrid {
+    article {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+
+      .estateAction {
+        margin-top: auto;
+      }
+    }
+  }
+
+  @media (max-width: 600px) {
+    .estateCategories,
+    .estateJourney {
+      padding: 32px 20px;
+    }
+
+    .estateCategoryCard {
+      min-height: 240px;
+    }
+  }
+}

@@ -13,7 +13,8 @@ a {
 
 body {
   font-family: t.$font-family;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body { color: t.$text; background: t.$canvas; }

@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useContext, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../../context/AuthContext";
+import apiRequest from "../../library/apiRequest";
 import "./card.scss";
 import { useSavedProperty } from "../../library/useSavedProperty";
 
@@ -10,6 +12,67 @@ function Card({ item }) {
 function PropertyCard({ item }) {
   const { saved, saving, unknown, feedback, handleSave } = useSavedProperty(item);
   const [failedImage, setFailedImage] = useState(null);
+  const { currentUser, session } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const [chatting, setChatting] = useState(false);
+  const [chatError, setChatError] = useState("");
+  const chatLock = useRef(false);
+
+  const handleChat = async () => {
+    if (!currentUser) return navigate("/login");
+    if (chatLock.current || !item.id) return;
+
+    const epoch = session.current;
+    chatLock.current = true;
+    setChatting(true);
+    setChatError("");
+
+    try {
+      const { data: property } = await apiRequest.get(
+        `/posts/${encodeURIComponent(item.id)}`
+      );
+
+      if (session.current !== epoch) return;
+
+      const receiverId = property.userId;
+
+      if (!receiverId) {
+        setChatError("Property owner is unavailable.");
+        return;
+      }
+
+      if (receiverId === currentUser.id) {
+        setChatError("You cannot message yourself.");
+        return;
+      }
+
+      const { data: chats } = await apiRequest.get("/chats");
+
+      if (session.current !== epoch) return;
+
+      const existing = chats.find(
+        (chat) => chat.receiver?.id === receiverId
+      );
+
+      if (!existing) {
+        await apiRequest.post("/chats", { receiverId });
+      }
+
+      if (session.current === epoch) navigate("/profile");
+    } catch (error) {
+      if (session.current !== epoch) return;
+
+      if (error.response?.status === 401) {
+        navigate("/login");
+      } else {
+        setChatError("Unable to open conversation. Please try again.");
+      }
+    } finally {
+      chatLock.current = false;
+      setChatting(false);
+    }
+  };
+
   const imageUrl = Array.isArray(item.images) ? item.images[0] : item.images;
 
   return (
@@ -70,9 +133,21 @@ function PropertyCard({ item }) {
               <img src="/save.png" alt="" />
             </button>
 
+            <button
+              type="button"
+              className="icon"
+              aria-label={`Contact owner: ${item.title}`}
+              title="Contact owner"
+              disabled={chatting || !item.id}
+              onClick={handleChat}
+            >
+              <img src="/chat.png" alt="" />
+            </button>
+
           </div>
         </div>
         {feedback && <p role="status">{feedback}</p>}
+        {chatError && <p role="alert">{chatError}</p>}
       </div>
     </div>
   );
