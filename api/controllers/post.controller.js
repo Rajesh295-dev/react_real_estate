@@ -45,16 +45,23 @@ export const getPosts = async (req, res) => {
 
     try {
 
+        const price = { gte: parseInt(query.minPrice) || 0 };
+        if (query.maxPrice != null && query.maxPrice !== "") {
+            const maxPrice = Number(query.maxPrice);
+            if (typeof query.maxPrice !== "string" || !query.maxPrice.trim() ||
+                !Number.isSafeInteger(maxPrice) || maxPrice < 0) {
+                return res.status(400).json({ message: "Invalid maximum price" });
+            }
+            price.lte = maxPrice;
+        }
+
         const posts = await prisma.post.findMany({
             where: {
                 city: query.city || undefined,
                 type: query.type || undefined,
                 property: query.property || undefined,
                 bedroom: parseInt(query.bedroom) || undefined,
-                price: {
-                    gte: parseInt(query.minPrice) || 0,
-                    lte: parseInt(query.maxPrice) || 100000,
-                }
+                price,
 
             },
         });

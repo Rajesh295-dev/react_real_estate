@@ -296,3 +296,21 @@
     }
   }
 }
+
+.newPostPage {
+  fieldset.uploadArea { min-width: 0; margin: 0; }
+  .listingButtons { display: flex; align-items: center; gap: 12px; }
+  .cancelListing, .chooseCover {
+    border: 1px solid #cbd5e1;
+    color: #115e59;
+    background: white;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover { background: #eff8f6; }
+  }
+  .cancelListing { min-height: 48px; }
+  .chooseCover { width: 100%; margin-top: 6px; padding: 8px 4px; }
+}

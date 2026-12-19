@@ -392,3 +392,130 @@
     }
   }
 }
+
+/* Let the document scroll and keep rich text inside the listing column. */
+.singlePage {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(340px, 2fr);
+  align-items: start;
+  gap: 18px;
+  height: auto;
+  overflow: visible;
+  margin: 0;
+
+  .details, .features {
+    min-width: 0;
+    height: auto;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+  }
+
+  .details {
+    .estateGallery { border-radius: 15px 15px 0 0; }
+    .galleryControls {
+      gap: 4px;
+      padding: 8px 10px;
+      font-size: 13px;
+      border-bottom: 1px solid #e2e8f0;
+      button { padding: 4px 9px; min-height: 34px; border-radius: 8px; }
+      button:hover { background: #e6f4f1; }
+    }
+
+    .info {
+      margin: 0;
+      padding: clamp(12px, 2vw, 22px);
+      overflow-wrap: anywhere;
+      .top {
+        align-items: center;
+        flex-flow: row wrap;
+        gap: 16px;
+        .post {
+          flex: 1 1 210px;
+          min-width: 0;
+          gap: 8px;
+          h1 { font-size: 24px; font-weight: 650; }
+          .price { max-width: 100%; font-weight: 600; }
+        }
+      }
+
+      .ownerCard {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        flex: 0 1 auto;
+        width: fit-content;
+        max-width: 100%;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        .ownerIdentity {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background: #eff8f6;
+          border-radius: 10px;
+          padding: 8px 10px;
+          img { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+          > div { min-width: 0; }
+          small { display: block; color: #475569; font-size: 12px; }
+          strong { display: block; font-size: 14px; }
+        }
+        button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          border: 0;
+          border-radius: 8px;
+          padding: 6px 12px;
+          min-height: 36px;
+          color: white;
+          background: #0f766e;
+          font: inherit;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          &:hover { background: #115e59; }
+          &:disabled { opacity: .7; cursor: wait; }
+        }
+        p { grid-column: 1 / -1; color: #b91c1c; font-size: 13px; }
+      }
+
+      .bottom {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid #e2e8f0;
+        color: #475569;
+        line-height: 1.65;
+        &, * { max-width: 100%; white-space: normal !important; overflow-wrap: anywhere; }
+        pre, pre * { white-space: pre-wrap !important; }
+        table { width: 100%; table-layout: fixed; }
+        img { height: auto; }
+        ul, ol { padding-inline-start: 1.4em; }
+        p + p { margin-top: 8px; }
+      }
+    }
+  }
+
+  .features .wrapper {
+    padding: 14px;
+    .listVertical, .sizes .size { background: #f8fafc; overflow-wrap: anywhere; }
+    .sizes .size { flex: 1 1 88px; justify-content: center; }
+    .locationAmenities { padding: 12px; gap: 12px; }
+    .buttons button, .locationAmenities .directionsLink {
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 1024px) { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 420px) {
+    .details .info .ownerCard button { padding-inline: 8px; }
+    .details .galleryControls button { font-size: 12px; padding-inline: 6px; }
+  }
+}

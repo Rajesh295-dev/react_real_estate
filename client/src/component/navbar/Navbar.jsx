@@ -2,6 +2,8 @@ import { useContext, useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { useNotificationStore } from "../../library/notificationStore";
+import { SocketContext } from "../../context/SocketContext";
+import NotificationBell from "./NotificationBell";
 import "./navbar.scss";
 
 const propertyLinks = [
@@ -21,7 +23,27 @@ function Navbar() {
   const [open, setOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const { currentUser } = useContext(AuthContext);
-  const number = useNotificationStore((state) => state.number);
+  const { socket } = useContext(SocketContext);
+  const refresh = useNotificationStore((state) => state.fetch);
+  const userId = currentUser?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    const update = () => { void refresh(controller.signal); };
+    const onFocus = () => { if (!document.hidden) update(); };
+    socket?.on("getMessage", update);
+    socket?.on("connect", update);
+    window.addEventListener("focus", onFocus);
+    const timer = window.setInterval(onFocus, 30000);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      socket?.off("getMessage", update);
+      socket?.off("connect", update);
+    };
+  }, [userId, socket, refresh]);
   const location = useLocation();
   const resourcesRef = useRef(null);
   const resourcesButtonRef = useRef(null);
@@ -70,9 +92,14 @@ function Navbar() {
     setResourcesOpen(false);
   };
 
-  const profileLabel = number > 0
-    ? `Profile, ${number} unread notifications`
-    : "Profile";
+  const accountLinks = currentUser && (
+    <>
+      <Link to="/profile" className="profileLink" aria-label="My dashboard" onClick={closeMenus}>
+        <img src={currentUser.avatar || "/noavatar.jpg"} alt="" />
+      </Link>
+      <NotificationBell key={currentUser.id} userId={currentUser.id} closeMenus={closeMenus} />
+    </>
+  );
 
   return (
     <nav className="nav" aria-label="Main navigation">
@@ -144,25 +171,7 @@ function Navbar() {
       </div>
 
       <div className="accountNavigation">
-        {currentUser ? (
-          <Link
-            to="/profile"
-            className="profileLink"
-            aria-label={profileLabel}
-          >
-            <img
-              src={currentUser.avatar || "/noavatar.jpg"}
-              alt=""
-            />
-            <span>Profile</span>
-
-            {number > 0 && (
-              <span className="notification" aria-hidden="true">
-                {number > 99 ? "99+" : number}
-              </span>
-            )}
-          </Link>
-        ) : (
+        {accountLinks || (
           <Link to="/login" className="navLink">
             Sign In
           </Link>
@@ -174,24 +183,7 @@ function Navbar() {
       </div>
 
       <div className="mobileControls">
-        {currentUser && (
-          <Link
-            to="/profile"
-            className="profileLink"
-            aria-label={profileLabel}
-            onClick={closeMenus}
-          >
-            <img
-              src={currentUser.avatar || "/noavatar.jpg"}
-              alt=""
-            />
-            {number > 0 && (
-              <span className="notification" aria-hidden="true">
-                {number > 99 ? "99+" : number}
-              </span>
-            )}
-          </Link>
-        )}
+        {accountLinks}
 
         <button
           ref={menuButtonRef}

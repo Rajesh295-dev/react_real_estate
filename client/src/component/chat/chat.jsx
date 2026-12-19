@@ -1,4 +1,5 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import "./chat.scss";
 import { AuthContext } from "../../context/AuthContext";
 import apiRequest from "../../library/apiRequest";
@@ -28,7 +29,7 @@ function Chat({ chats }) {
     if (history) history.scrollTop = history.scrollHeight;
   }, [chat]);
 
-  const decrease = useNotificationStore((state) => state.decrease);
+  const refresh = useNotificationStore((state) => state.fetch);
 
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -36,27 +37,40 @@ function Chat({ chats }) {
   const activeId = chat?.id;
   const [readIds, setReadIds] = useState(() => new Set());
 
-  const closeChat = () => {
+  const closeChat = useCallback(() => {
     selection.current += 1;
     setChat(null);
     setError("");
     setSending(sendLock.current);
-  };
+  }, []);
 
-  const handleOpenChat = async (id, receiver) => {
-    if (id === activeId) return;
+  const handleOpenChat = useCallback(async (id, receiver, reopen = false) => {
+    if (id === activeId && !reopen) return;
     closeChat();
     const version = selection.current;
     try {
       const { data } = await apiRequest.get("/chats/" + id);
       if (selection.current !== version || session.current !== epoch) return;
-      if (!readIds.has(id) && !data.seenBy.includes(currentUser.id)) decrease();
+      void refresh();
       setReadIds(prev => new Set(prev).add(id));
       setChat({ ...data, receiver });
     } catch {
       if (selection.current === version && session.current === epoch) setError("Could not open this conversation.");
     }
-  };
+  }, [activeId, closeChat, epoch, refresh, session]);
+
+  const { state, key, search: query } = useLocation();
+  const inMessages = new URLSearchParams(query).get("section") === "messages";
+  const opened = useRef(null);
+  useEffect(() => {
+    if (!inMessages || opened.current === key || (!state?.chatId && !state?.receiverId)) return;
+    const target = chats.find((entry) => state.chatId
+      ? entry.id === state.chatId
+      : entry.receiver?.id === state.receiverId);
+    opened.current = key;
+    if (target) handleOpenChat(target.id, target.receiver, Boolean(state.chatId));
+    else setError("Conversation unavailable. Refresh to try again.");
+  }, [state, key, chats, handleOpenChat, inMessages]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -91,19 +105,24 @@ function Chat({ chats }) {
   };
 
   useEffect(() => {
-    if (!activeId || !socket) return;
+    if (!inMessages || !activeId || !socket) return;
     const version = selection.current;
     const receive = (message) => {
       if (message.chatId !== activeId || selection.current !== version || session.current !== epoch) return;
       setChat((prev) => appendMessage(prev, activeId, message));
-      apiRequest.put("/chats/read/" + activeId).catch(() => {
+      if (document.hidden || !document.hasFocus()) return;
+      apiRequest.put("/chats/read/" + activeId).then(() => {
+        if (session.current === epoch) void refresh();
+      }).catch(() => {
         if (selection.current === version) setError("Unable to mark messages as read.");
       });
     };
     const reconcile = async () => {
+      if (document.hidden || !document.hasFocus()) return;
       try {
         const { data } = await apiRequest.get("/chats/" + activeId);
         if (selection.current !== version || session.current !== epoch) return;
+        void refresh();
         setChat((prev) => {
           if (prev?.id !== activeId) return prev;
           const messages = new Map(data.messages.map((message) => [message.id, message]));
@@ -120,7 +139,7 @@ function Chat({ chats }) {
       socket.off("getMessage", receive);
       socket.off("connect", reconcile);
     };
-  }, [socket, activeId, session, epoch]);
+  }, [socket, activeId, session, epoch, inMessages, refresh]);
 
   const filteredChats = chats.filter((conversation) =>
     `${conversation.receiver?.username || ""} ${conversation.lastMessage || ""}`

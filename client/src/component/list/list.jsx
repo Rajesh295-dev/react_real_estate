@@ -6,10 +6,14 @@ import Card from "../card/card";
 // before attempting to map through it.
 // This will prevent the error when posts is undefined.
 
-function List({ posts }) {
+function List({ posts, renderAction }) {
   return (
     <div className="list">
-      {posts && posts.map((item) => <Card key={item.id} item={item} />)}
+      {posts && posts.map((item) => (
+        <Card key={item.id} item={item}>
+          {renderAction?.(item)}
+        </Card>
+      ))}
     </div>
   );
 }

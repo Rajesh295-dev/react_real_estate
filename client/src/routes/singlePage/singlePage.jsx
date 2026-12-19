@@ -2,7 +2,10 @@ import "./singlePage.scss";
 import Slider from "../../component/slider/slider";
 import Neighborhood from "../../component/neighborhood/Neighborhood";
 
-import { useLoaderData } from "react-router-dom";
+import { useContext, useEffect, useRef, useState } from "react";
+import { AuthContext } from "../../context/AuthContext";
+import apiRequest from "../../library/apiRequest";
+import { useLoaderData, useNavigate } from "react-router-dom";
 
 import DOMPurify from "dompurify";
 import { useSavedProperty } from "../../library/useSavedProperty";
@@ -13,6 +16,75 @@ function validCoordinate(value, limit) {
       (typeof value === "string" && value.trim() !== "")) &&
     Number.isFinite(Number(value)) &&
     Math.abs(Number(value)) <= limit
+  );
+}
+
+function OwnerCard({ post }) {
+  const { currentUser, session } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const request = useRef(null);
+  const receiverId = post.userId || post.user?.id;
+
+  const isOwner = Boolean(receiverId && currentUser?.id === receiverId);
+
+  useEffect(() => () => { request.current = null; }, []);
+
+  async function messageOwner() {
+    if (!currentUser) return navigate("/login");
+    if (isOwner) return;
+    if (request.current || !receiverId) return;
+    const epoch = session.current;
+    const token = {};
+    request.current = token;
+    const valid = () => request.current === token && session.current === epoch;
+    setBusy(true);
+    setError("");
+    try {
+      const { data } = await apiRequest.get("/chats");
+      if (!valid()) return;
+      if (!data.some((chat) => chat.receiver?.id === receiverId)) {
+        await apiRequest.post("/chats", { receiverId });
+      }
+      if (valid()) navigate("/profile?section=messages", { state: { receiverId } });
+    } catch (err) {
+      if (!valid()) return;
+      if (err.response?.status === 401) navigate("/login");
+      else setError("Could not open messages. Please try again.");
+    } finally {
+      if (request.current === token) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  return (
+    <div className="ownerCard">
+      <div className="ownerIdentity">
+        <img src={post.user?.avatar || "/noavatar.jpg"} alt="" />
+        <div>
+          <small>Posted by</small>
+          <strong>{post.user?.username || "Unknown owner"}</strong>
+        </div>
+      </div>
+      {!isOwner && (
+        <button
+          type="button"
+          onClick={messageOwner}
+          disabled={busy || !receiverId}
+          title={!receiverId ? "Owner unavailable" : "Chat with owner"}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5 4z" />
+          </svg>
+          {busy ? "Opening…" : "Chat"}
+        </button>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
   );
 }
 
@@ -44,10 +116,7 @@ function SinglePage() {
                 </div>
                 <div className="price">$ {post.price}</div>
               </div>
-              <div className="user">
-                <img src={post.user?.avatar || "/noavatar.jpg"} alt="" />
-                <span>Posted by {post.user?.username || "Unknown owner"}</span>
-              </div>
+              <OwnerCard key={post.id} post={post} />
             </div>
             <div
               className="bottom"

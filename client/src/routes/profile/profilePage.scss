@@ -463,3 +463,41 @@
     }
   }
 }
+
+.profilePage {
+  .listingNotice {
+    margin: 0 0 16px;
+    color: #115e59;
+    overflow-wrap: anywhere;
+    &[role="alert"] { color: #b91c1c; }
+  }
+
+  .dashboardProperties .card .textContainer .bottom .icons {
+    align-items: center;
+    flex-wrap: wrap;
+    max-width: 100%;
+
+    .editListing, .deleteListing {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 11px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: white;
+      color: #b91c1c;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &.deleteListing:hover:not(:disabled) { background: #fef2f2; border-color: #dc2626; }
+      &.editListing {
+        border-color: #99d4ca;
+        color: var(--dashboard-accent);
+        &:hover:not(:disabled) { background: #effaf7; border-color: #0f766e; }
+      }
+      &:disabled { opacity: .65; cursor: wait; }
+    }
+  }
+}

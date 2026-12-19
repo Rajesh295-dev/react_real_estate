@@ -68,6 +68,11 @@ const router = createBrowserRouter([
           element: <ProfileUpdatePage />,
         },
         {
+          path: "/edit/:id",
+          element: <NewPostPage />,
+          loader: singlePageLoader,
+        },
+        {
           path: "/add",
           element: <NewPostPage />,
         },

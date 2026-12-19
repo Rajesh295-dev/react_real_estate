@@ -2,9 +2,9 @@ import Chat from "../../component/chat/chat";
 
 import "./profilePage.scss";
 import apiRequest from "../../library/apiRequest";
-import { Await, Link, useNavigate, useLoaderData, useSearchParams } from "react-router-dom";
+import { Await, Link, useNavigate, useLoaderData, useRevalidator, useSearchParams } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import { Suspense, useState, useContext } from "react";
+import { Suspense, useRef, useState, useContext } from "react";
 import List from "../../component/list/list";
 
 function ProfilePage() {
@@ -41,11 +41,82 @@ function ProfilePage() {
   const [logoutError, setLogoutError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // useEffect(() => {
-  //   if (!currentUser) {
-  //     navigate("/login");
-  //   }
-  // }, [currentUser, navigate]);
+  const { revalidate } = useRevalidator();
+  const deleteLock = useRef(false);
+  const [deleting, setDeleting] = useState(null);
+  const [notice, setNotice] = useState(null);
+
+  async function deleteListing(post) {
+    if (activeSection !== "listings" || !post.id || !currentUser?.id ||
+        post.userId !== currentUser.id || deleteLock.current || authBusy.current) return;
+
+    const epoch = session.current;
+    const label = [post.title, post.address, post.city].filter(Boolean).join(" — ");
+    if (!window.confirm(
+      `Delete “${label}”?\n\nThis permanently removes the listing and its saved bookmarks. This cannot be undone.`
+    )) return;
+
+    deleteLock.current = true;
+    setDeleting(post.id);
+    setNotice(null);
+    try {
+      await apiRequest.delete("/posts/" + encodeURIComponent(post.id));
+      if (session.current !== epoch) return;
+      setNotice({ text: `Deleted “${post.title}”.` });
+      revalidate();
+    } catch (err) {
+      if (session.current !== epoch) return;
+      const status = err.response?.status;
+      const messages = {
+        401: "Please sign in again to delete a listing.",
+        403: "Only the listing owner can delete this property.",
+        404: "This listing is no longer available.",
+      };
+      setNotice({
+        error: true,
+        text: messages[status] || "Deletion could not be confirmed. Refresh before trying again.",
+      });
+      if (status === 404) revalidate();
+    } finally {
+      deleteLock.current = false;
+      setDeleting(null);
+    }
+  }
+
+  function renderListingActions(post) {
+    if (!post.id || post.userId !== currentUser.id) return null;
+    return (
+      <>
+        <button
+          type="button"
+          className="editListing"
+          aria-label={`Edit listing: ${post.title}, ${post.address}`}
+          disabled={loggingOut || deleting !== null}
+          onClick={() => navigate("/edit/" + encodeURIComponent(post.id))}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
+          </svg>
+          Edit
+        </button>
+        <button
+          type="button"
+          className="deleteListing"
+          aria-label={`Delete listing: ${post.title}, ${post.address}`}
+          disabled={loggingOut || deleting !== null}
+          onClick={() => deleteListing(post)}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
+            strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+          </svg>
+          {deleting === post.id ? "Deleting…" : "Delete"}
+        </button>
+      </>
+    );
+  }
 
   const handleLogout = async () => {
     if (authBusy.current) return;
@@ -152,7 +223,7 @@ function ProfilePage() {
           <div className="dashboardLogout">
             <button
               type="button"
-              disabled={loggingOut}
+              disabled={loggingOut || deleting !== null}
               onClick={handleLogout}
             >
               {loggingOut ? "Signing out…" : "Sign out"}
@@ -239,9 +310,17 @@ function ProfilePage() {
                           </Link>
                         </div>
 
+                        {showListings && notice && (
+                          <p className="listingNotice" role={notice.error ? "alert" : "status"}>
+                            {notice.text}
+                          </p>
+                        )}
                         {properties.length > 0 ? (
                           <div className="dashboardProperties">
-                            <List posts={properties} />
+                            <List
+                              posts={properties}
+                              renderAction={showListings ? renderListingActions : undefined}
+                            />
                           </div>
                         ) : (
                           <div className="dashboardEmpty">

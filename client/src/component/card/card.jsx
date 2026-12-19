@@ -5,11 +5,11 @@ import apiRequest from "../../library/apiRequest";
 import "./card.scss";
 import { useSavedProperty } from "../../library/useSavedProperty";
 
-function Card({ item }) {
-  return <PropertyCard key={item.id} item={item} />;
+function Card({ item, children }) {
+  return <PropertyCard key={item.id} item={item}>{children}</PropertyCard>;
 }
 
-function PropertyCard({ item }) {
+function PropertyCard({ item, children }) {
   const { saved, saving, unknown, feedback, handleSave } = useSavedProperty(item);
   const [failedImage, setFailedImage] = useState(null);
   const { currentUser, session } = useContext(AuthContext);
@@ -17,10 +17,12 @@ function PropertyCard({ item }) {
   const [chatting, setChatting] = useState(false);
   const [chatError, setChatError] = useState("");
   const chatLock = useRef(false);
+  const ownerId = item.userId || item.user?.id;
+  const isOwner = Boolean(ownerId && currentUser?.id === ownerId);
 
   const handleChat = async () => {
     if (!currentUser) return navigate("/login");
-    if (chatLock.current || !item.id) return;
+    if (isOwner || chatLock.current || !item.id) return;
 
     const epoch = session.current;
     chatLock.current = true;
@@ -118,6 +120,7 @@ function PropertyCard({ item }) {
             </div>
           </div>
           <div className="icons">
+            {children}
             <button
               type="button"
               disabled={saving || !item.id}
@@ -145,16 +148,18 @@ function PropertyCard({ item }) {
               </svg>
             </button>
 
-            <button
-              type="button"
-              className="icon"
-              aria-label={`Contact owner: ${item.title}`}
-              title="Contact owner"
-              disabled={chatting || !item.id}
-              onClick={handleChat}
-            >
-              <img src="/chat.png" alt="" />
-            </button>
+            {!isOwner && (
+              <button
+                type="button"
+                className="icon"
+                aria-label={`Contact owner: ${item.title}`}
+                title="Contact owner"
+                disabled={chatting || !item.id}
+                onClick={handleChat}
+              >
+                <img src="/chat.png" alt="" />
+              </button>
+            )}
 
           </div>
         </div>
