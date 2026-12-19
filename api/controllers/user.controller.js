@@ -175,6 +175,13 @@ const handleSavedProperty = async (
             });
         }
 
+        console.error("Saved property operation failed", {
+            name: error?.name,
+            code: error?.code,
+            target: error?.meta?.target,
+            operation,
+        });
+
         return res.status(500).json({
             message: "Failed to update saved property",
         });

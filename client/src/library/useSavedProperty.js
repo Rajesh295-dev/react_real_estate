@@ -1,5 +1,5 @@
 import { useContext, useEffect, useSyncExternalStore } from "react";
-import { useNavigate, useRevalidator } from "react-router-dom";
+import { useLocation, useNavigate, useRevalidator } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import apiRequest from "./apiRequest";
 
@@ -37,6 +37,7 @@ export function useSavedProperty(post) {
   const { currentUser, session } = useContext(AuthContext);
   const navigate = useNavigate();
   const revalidator = useRevalidator();
+  const { pathname } = useLocation();
   const epoch = session.current;
   const entries = storeFor(session, epoch);
   const id = post.id;
@@ -45,7 +46,7 @@ export function useSavedProperty(post) {
   // Never seed authenticated state from a loader that may belong to an older session.
   useEffect(() => {
     if (userId && id) void refresh(entries, id, session, epoch);
-  }, [entries, id, session, epoch, userId, post]);
+  }, [entries, id, session, epoch, userId]);
   const saved = !!userId && entry?.saved === true;
   const unknown = !!userId && (!entry || !!entry.unknown);
   const handleSave = async () => {
@@ -69,7 +70,9 @@ export function useSavedProperty(post) {
         if (error.response?.status === 401) navigate("/login");
       }
     } finally {
-      if (session.current === epoch) revalidator.revalidate();
+      if (session.current === epoch && pathname === "/profile") {
+        revalidator.revalidate();
+      }
     }
   };
   return { saved, saving: !!userId && (!entry || !!entry.saving), unknown, feedback: userId ? entry?.feedback : undefined, handleSave };
