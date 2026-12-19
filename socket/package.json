@@ -12,9 +12,16 @@
   "license": "ISC",
   "dependencies": {
     "dotenv": "^16.4.7",
-    "jsonwebtoken": "9.0.2",
-    "socket.io": "^4.7.5"
+    "jsonwebtoken": "9.0.3",
+    "socket.io": "^4.8.1"
   },
   "devDependencies": {},
-  "description": ""
+  "description": "",
+  "resolutions": {
+    "socket.io/engine.io": "6.6.13",
+    "socket.io/socket.io-parser": "4.2.7",
+    "socket.io/engine.io/ws": "8.23.0",
+    "socket.io/socket.io-adapter/ws": "8.23.0",
+    "jsonwebtoken/semver": "7.8.6"
+  }
 }

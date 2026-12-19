@@ -1,4 +1,4 @@
-@import "../../responsive.scss";
+@use "../../responsive.scss" as *;
 
 .filter {
   // background-color: brown;
@@ -71,4 +71,22 @@
       }
     }
   }
+}
+
+.filter .bottom { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.filter .bottom .item { flex: 1 1 110px; min-width: 0; }
+.filter .bottom input, .filter .bottom select { width: 100%; min-height: 44px; }
+.filter .bottom button { min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid #0f766e; background: #0f766e; color: white; cursor: pointer; }
+
+.filter .bottom .item label { font-size: 13px; font-weight: 500; }
+.filter .bottom button.button { width: auto; white-space: nowrap; background: #0f766e; }
+.filter .bottom button[type="button"] { background: white; color: #0f766e; }
+@media (max-width: 1024px) {
+  .filter .bottom { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .filter .bottom .item { grid-column: span 2; }
+  .filter .bottom button { grid-column: span 3; }
+}
+@media (max-width: 480px) {
+  .filter .bottom .item label { font-size: 12px; }
+  .filter .bottom input, .filter .bottom select { padding: 6px; }
 }

@@ -6,9 +6,18 @@ import { format } from "timeago.js";
 import { SocketContext } from "../../context/SocketContext";
 import { useNotificationStore } from "../../library/notificationStore";
 
+function appendMessage(chat, id, message) {
+  if (chat?.id !== id || chat.messages.some((entry) => entry.id === message.id)) {
+    return chat;
+  }
+  return { ...chat, messages: [...chat.messages, message] };
+}
+
 function Chat({ chats }) {
   const [chat, setChat] = useState(null);
-  const { currentUser } = useContext(AuthContext);
+  const { currentUser, session } = useContext(AuthContext);
+  const epoch = session.current;
+  const sendLock = useRef(false);
   const { socket } = useContext(SocketContext);
 
   const messageEndRef = useRef();
@@ -18,78 +27,117 @@ function Chat({ chats }) {
 
   const decrease = useNotificationStore((state) => state.decrease);
 
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const selection = useRef(0);
+  const activeId = chat?.id;
+  const [readIds, setReadIds] = useState(() => new Set());
+
+  const closeChat = () => {
+    selection.current += 1;
+    setChat(null);
+    setError("");
+    setSending(sendLock.current);
+  };
+
   const handleOpenChat = async (id, receiver) => {
-    //console.log(id, receiver);
+    if (id === activeId) return;
+    closeChat();
+    const version = selection.current;
     try {
-      const res = await apiRequest("/chats/" + id);
-      if (!res.data.seenBy.includes(currentUser.id)) {
-        decrease();
-      }
-      setChat({ ...res.data, receiver });
-    } catch (error) {
-      console.log(error);
+      const { data } = await apiRequest.get("/chats/" + id);
+      if (selection.current !== version || session.current !== epoch) return;
+      if (!readIds.has(id) && !data.seenBy.includes(currentUser.id)) decrease();
+      setReadIds(prev => new Set(prev).add(id));
+      setChat({ ...data, receiver });
+    } catch {
+      if (selection.current === version && session.current === epoch) setError("Could not open this conversation.");
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const text = formData.get("text");
-    if (!text) return;
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const text = new FormData(form).get("text")?.trim();
+    if (!text || sendLock.current || !activeId || session.current !== epoch) return;
+    sendLock.current = true;
+    const version = selection.current;
+    setSending(true);
+    setError("");
+    let result;
     try {
-      const res = await apiRequest.post("/messages/" + chat.id, { text });
-      const { deliveryTicket, ...message } = res.data;
-
-      setChat((prev) => ({
-        ...prev,
-        messages: [...prev.messages, message],
-      }));
-
-      e.target.reset();
-
-      if (socket?.connected && deliveryTicket) {
-        socket.emit("sendMessage", { deliveryTicket });
+      result = await apiRequest.post("/messages/" + activeId, { text });
+    } catch {
+      if (selection.current === version) {
+        setError("Could not confirm delivery. Check the conversation before retrying.");
       }
-    } catch (err) {
-      console.log(err);
+      return;
+    } finally {
+      sendLock.current = false;
+      if (session.current === epoch) setSending(false);
+    }
+
+    const { deliveryTicket, ...message } = result.data;
+    if (selection.current === version && session.current === epoch) {
+      setChat((prev) => appendMessage(prev, activeId, message));
+      form.reset();
+    }
+    if (session.current === epoch && socket?.connected && deliveryTicket) {
+      socket.emit("sendMessage", { deliveryTicket });
     }
   };
 
   useEffect(() => {
-    const read = async () => {
+    if (!activeId || !socket) return;
+    const version = selection.current;
+    const receive = (message) => {
+      if (message.chatId !== activeId || selection.current !== version || session.current !== epoch) return;
+      setChat((prev) => appendMessage(prev, activeId, message));
+      apiRequest.put("/chats/read/" + activeId).catch(() => {
+        if (selection.current === version) setError("Unable to mark messages as read.");
+      });
+    };
+    const reconcile = async () => {
       try {
-        await apiRequest.put("/chats/read/" + chat.id);
-      } catch (err) {
-        console.log(err);
+        const { data } = await apiRequest.get("/chats/" + activeId);
+        if (selection.current !== version || session.current !== epoch) return;
+        setChat((prev) => {
+          if (prev?.id !== activeId) return prev;
+          const messages = new Map(data.messages.map((message) => [message.id, message]));
+          prev.messages.forEach((message) => messages.set(message.id, message));
+          return { ...prev, messages: [...messages.values()].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)) };
+        });
+      } catch {
+        if (selection.current === version && session.current === epoch) setError("Unable to refresh conversation.");
       }
     };
-    if (chat && socket) {
-      socket.on("getMessage", (data) => {
-        if (chat.id === data.chatId) {
-          setChat((prev) => ({ ...prev, messages: [...prev.messages, data] }));
-          read();
-        }
-      });
-    }
+    socket.on("getMessage", receive);
+    socket.on("connect", reconcile);
     return () => {
-      socket?.off("getMessage");
+      socket.off("getMessage", receive);
+      socket.off("connect", reconcile);
     };
-  }, [socket, chat]);
+  }, [socket, activeId, session, epoch]);
 
   return (
     <div className="chat">
       <div className="messages">
         <h1>Messages</h1>
+        {!chat && error && <p role="alert">{error}</p>}
+        {!chats.length && <p>No conversations yet.</p>}
         {chats.map((c) => (
           <div
             className="message"
             key={c.id}
             style={{
               backgroundColor:
-                c.seenBy.includes(currentUser.id) || chat?.id === c.id
+                c.seenBy.includes(currentUser.id) || readIds.has(c.id) || chat?.id === c.id
                   ? "white"
-                  : "#fecd514e",
+                  : "#e6f4f1",
             }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleOpenChat(c.id, c.receiver); } }}
             onClick={() => handleOpenChat(c.id, c.receiver)}
           >
             <img src={c.receiver.avatar || "./noavatar.jpg"} alt="" />
@@ -106,12 +154,12 @@ function Chat({ chats }) {
               <img src={chat.receiver.avatar || "./noavatar.jpg"} alt="" />
               <span>{chat.receiver.username}</span>
             </div>
-            <span className="close" onClick={() => setChat(null)}>
+            <button type="button" className="close" aria-label="Close conversation" onClick={closeChat}>
               X
-            </span>
+            </button>
           </div>
 
-          <div className="center">
+          <div className="center" role="log" aria-label="Conversation messages">
             {chat.messages.map((message) => (
               <div
                 className="chatMessage"
@@ -132,9 +180,10 @@ function Chat({ chats }) {
 
             <div ref={messageEndRef}></div>
           </div>
+          {error && <p role="alert">{error}</p>}
           <form className="bottom" onSubmit={handleSubmit}>
-            <textarea name="text"></textarea>
-            <button>Send</button>
+            <textarea name="text" aria-label="Message" disabled={sending} required />
+            <button disabled={sending}>{sending ? "Sending..." : "Send"}</button>
           </form>
         </div>
       )}

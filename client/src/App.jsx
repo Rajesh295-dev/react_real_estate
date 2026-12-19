@@ -1,15 +1,16 @@
+import { lazy, Suspense } from "react";
 import { Layout, RequireAuth } from "./routes/layout/layout";
 
-import HomePage from "./routes/homePage/homePage";
-import ListPage from "./routes/listPage/listPage";
-import SinglePage from "./routes/singlePage/singlePage";
-import ProfilePage from "./routes/profile/profilePage";
-import Register from "./routes/register/register";
-import Login from "./routes/loginPage/login";
+const HomePage = lazy(() => import("./routes/homePage/homePage"));
+const ListPage = lazy(() => import("./routes/listPage/listPage"));
+const SinglePage = lazy(() => import("./routes/singlePage/singlePage"));
+const ProfilePage = lazy(() => import("./routes/profile/profilePage"));
+const Register = lazy(() => import("./routes/register/register"));
+const Login = lazy(() => import("./routes/loginPage/login"));
 
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import ProfileUpdatePage from "./routes/profileUpdatePage/profileUpdatePage";
-import NewPostPage from "./routes/newPostPage/newPostPage";
+import { createBrowserRouter, RouterProvider, Link } from "react-router-dom";
+const ProfileUpdatePage = lazy(() => import("./routes/profileUpdatePage/profileUpdatePage"));
+const NewPostPage = lazy(() => import("./routes/newPostPage/newPostPage"));
 
 import {
   listPageLoader,
@@ -17,11 +18,15 @@ import {
   singlePageLoader,
 } from "./library/loaders.js";
 
-function App() {
-  const router = createBrowserRouter([
+function RouteError() {
+  return <main role="alert" style={{ padding: "2rem" }}><h1>Unable to load this page</h1><p>Please try again or return home.</p><Link to="/">Return home</Link></main>;
+}
+
+const router = createBrowserRouter([
     {
       path: "/",
       element: <Layout />,
+      errorElement: <RouteError />,
       children: [
         {
           path: "/",
@@ -51,6 +56,7 @@ function App() {
     {
       path: "/",
       element: <RequireAuth />,
+      errorElement: <RouteError />,
       children: [
         {
           path: "/profile",
@@ -69,7 +75,8 @@ function App() {
     },
   ]);
 
-  return <RouterProvider router={router} />;
+function App() {
+  return <Suspense fallback={<p role="status">Loading page...</p>}><RouterProvider router={router} /></Suspense>;
 }
 
 export default App;

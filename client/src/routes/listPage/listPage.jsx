@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./listPage.scss";
 import Filter from "../../component/filter/filter";
 import Card from "../../component/card/card";
@@ -10,11 +10,11 @@ import Toggle from "../../component/toggle/Toggle";
 function ListPage() {
   const data = useLoaderData();
   const [isMapView, setIsMapView] = useState(false);
-  const [isLargeScreen, setIsLargeScreen] = useState(window.innerWidth > 738);
+  const [isLargeScreen, setIsLargeScreen] = useState(window.innerWidth >= 768);
 
   useEffect(() => {
     const handleResize = () => {
-      setIsLargeScreen(window.innerWidth > 738);
+      setIsLargeScreen(window.innerWidth >= 768);
     };
 
     window.addEventListener("resize", handleResize);
@@ -37,22 +37,16 @@ function ListPage() {
           }`}
         >
           <div className="wrapper">
-            <Suspense fallback={<p>Loading posts...</p>}>
+            <Suspense fallback={<p role="status">Loading properties…</p>}>
               <Await
                 resolve={data.postResponse}
-                errorElement={<p>Error loading posts!</p>}
+                errorElement={<p role="alert">Unable to load properties. Refresh the page to retry.</p>}
               >
                 {(postResponse) =>
-                  postResponse.data.map((post) => (
+                  postResponse.data.length === 0 ? <p role="status">No properties match your filters.</p> : postResponse.data.map((post) => (
                     <Card
                       key={post.id}
-                      item={{
-                        id: post.id,
-                        title: post.title,
-                        price: post.price,
-                        images: post.images,
-                        address: post.address,
-                      }}
+                      item={post}
                     />
                   ))
                 }
@@ -70,7 +64,7 @@ function ListPage() {
           <Suspense fallback={<p>Loading map...</p>}>
             <Await
               resolve={data.postResponse}
-              errorElement={<p>Error loading map data!</p>}
+              errorElement={<p role="alert">Unable to load map data. Refresh the page to retry.</p>}
             >
               {(postResponse) => (
                 <Map items={postResponse.data} isMapView={isMapView} />
@@ -83,7 +77,7 @@ function ListPage() {
       {/* Toggle Button */}
       <div className="mapListToggle">
         <Toggle
-          activeView={isMapView ? "List" : "Map"}
+          activeView={isMapView ? "Map" : "List"}
           setActiveView={(view) => setIsMapView(view === "Map")}
           options={["List", "Map"]}
         />

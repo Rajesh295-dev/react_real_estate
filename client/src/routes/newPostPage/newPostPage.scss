@@ -74,3 +74,8 @@
     }
   }
 }
+
+.newPostPage input, .newPostPage select, .newPostPage button { min-height: 44px; }
+
+.newPostPage .formContainer .wrapper form .item input, .newPostPage .formContainer .wrapper form .item select { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; }
+.newPostPage .formContainer .wrapper form .sendButton { background: #0f766e; color: white; border-radius: 10px; }

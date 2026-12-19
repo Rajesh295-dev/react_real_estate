@@ -1,3 +1,4 @@
+@use "../../responsive.scss" as *;
 // @import "../../responsive.scss";
 
 // .nav {
@@ -164,7 +165,6 @@
 //   }
 // }
 
-@import "../../responsive.scss";
 .nav {
   position: sticky;
   top: 0; // Sticks to the top of the viewport
@@ -356,3 +356,16 @@
     }
   }
 }
+
+.nav { min-height: 72px; height: auto; padding: 12px 24px; }
+.nav .logo { color: #0f766e; }
+.nav .left .logo span { display: inline; }
+@media (min-width: 739px) and (max-width: 1024px) {
+  .nav .left, .nav .right { gap: 16px; }
+  .nav .left { flex: 1 0 auto; }
+  .nav .right { flex: 1 1 auto; }
+  .nav .left .logo { font-size: 18px; }
+}
+.nav .right .signUp, .nav .right .user .profile { background: #0f766e; color: white; border-radius: 10px; }
+.nav .right .menu[hidden] { display: none; }
+.nav .menuIcon button { min-height: 44px; padding: 8px; background: white; border: 1px solid #0f766e; border-radius: 10px; }

@@ -1,3 +1,5 @@
+@use "./styles/tokens" as t;
+@use "./styles/mixins" as m;
 * {
   padding: 0;
   margin: 0;
@@ -10,6 +12,11 @@ a {
 }
 
 body {
-  font-family: "lato", sans-serif;
+  font-family: t.$font-family;
   overflow: hidden;
 }
+
+body { color: t.$text; background: t.$canvas; }
+button, input, select, textarea { font: inherit; }
+:where(a, button, input, select, textarea):focus-visible { outline: 3px solid t.$focus; outline-offset: 3px; }
+button:disabled { cursor: not-allowed; }

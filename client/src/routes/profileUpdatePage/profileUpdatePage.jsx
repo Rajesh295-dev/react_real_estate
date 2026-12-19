@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import "./profileUpdatePage.scss";
 import { AuthContext } from "../../context/AuthContext";
 import apiRequest from "../../library/apiRequest";
@@ -6,7 +6,9 @@ import { useNavigate } from "react-router-dom";
 import UploadWidget from "../../component/uploadWidget/uploadWidget";
 
 function ProfileUpdatePage() {
-  const { currentUser, updateUser } = useContext(AuthContext);
+  const { currentUser, updateUser, session } = useContext(AuthContext);
+  const lock = useRef(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [avatar, setAvatar] = useState([]);
 
@@ -14,6 +16,11 @@ function ProfileUpdatePage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (lock.current) return;
+    lock.current = true;
+    const epoch = session.current;
+    setPending(true);
+    setError("");
     const formData = new FormData(e.target);
 
     const { username, email, password } = Object.fromEntries(formData);
@@ -25,11 +32,14 @@ function ProfileUpdatePage() {
         password,
         avatar: avatar[0],
       });
+      if (session.current !== epoch) return;
       updateUser(res.data);
       navigate("/profile");
-    } catch (err) {
-      console.log(err);
-      setError(err.response.data.message);
+    } catch {
+      if (session.current === epoch) setError("Unable to update profile. Please retry.");
+    } finally {
+      lock.current = false;
+      setPending(false);
     }
   };
 
@@ -58,10 +68,10 @@ function ProfileUpdatePage() {
           </div>
           <div className="item">
             <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" />
+            <input id="password" name="password" type="password" autoComplete="new-password" />
           </div>
-          <button>Update</button>
-          {error && <span>error</span>}
+          <button disabled={pending}>{pending ? "Saving…" : "Save changes"}</button>
+          {error && <span role="alert">{error}</span>}
         </form>
       </div>
       <div className="sideContainer">

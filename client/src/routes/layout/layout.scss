@@ -1,4 +1,4 @@
-@import "../../responsive.scss";
+@use "../../responsive.scss" as *;
 .layout {
   // background-color: rebeccapurple;
   height: 100%;

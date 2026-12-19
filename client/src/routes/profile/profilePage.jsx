@@ -4,7 +4,7 @@ import "./profilePage.scss";
 import apiRequest from "../../library/apiRequest";
 import { Await, Link, useNavigate, useLoaderData } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import { Suspense, useContext } from "react";
+import { Suspense, useState, useContext } from "react";
 import List from "../../component/list/list";
 
 function ProfilePage() {
@@ -13,8 +13,10 @@ function ProfilePage() {
 
   // console.log("data from profile", data);
 
-  const { currentUser, updateUser } = useContext(AuthContext);
+  const { currentUser, updateUser, session, authBusy } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // useEffect(() => {
   //   if (!currentUser) {
@@ -23,13 +25,24 @@ function ProfilePage() {
   // }, [currentUser, navigate]);
 
   const handleLogout = async () => {
+    if (authBusy.current) return;
+    authBusy.current = true;
+    setLoggingOut(true);
+    setLogoutError("");
+    const epoch = session.current;
     try {
       await apiRequest.post("/auth/logout");
-      updateUser(null);
-      // localStorage.removeItem("user");
-      navigate("/");
-    } catch (err) {
-      console.log(err);
+      if (session.current !== epoch) return;
+      try {
+        await navigate("/", { replace: true, flushSync: true });
+      } finally {
+        if (session.current === epoch) updateUser(null);
+      }
+    } catch {
+      if (session.current === epoch) setLogoutError("Unable to sign out. Please retry.");
+    } finally {
+      authBusy.current = false;
+      setLoggingOut(false);
     }
   };
   return (
@@ -38,9 +51,7 @@ function ProfilePage() {
         <div className="wrapper">
           <div className="title">
             <h1>User Information</h1>
-            <Link to="/profile/update">
-              <button>Update Profile</button>
-            </Link>
+            <Link className="profileAction" to="/profile/update">Update profile</Link>
           </div>
           <div className="info">
             <span>
@@ -53,13 +64,12 @@ function ProfilePage() {
             <span>
               Email:<b>{currentUser.email}</b>
             </span>
-            <button onClick={handleLogout}>Logout</button>
+            <button disabled={loggingOut} onClick={handleLogout}>{loggingOut ? "Signing out…" : "Sign out"}</button>
+            {logoutError && <p role="alert">{logoutError}</p>}
           </div>
           <div className="title">
-            <h1>My List</h1>
-            <Link to="/add">
-              <button>Create New Post</button>
-            </Link>
+            <h1>My listings</h1>
+            <Link className="profileAction" to="/add">Create listing</Link>
           </div>
 
           <Suspense fallback={<p>Loading your posts...</p>}>
@@ -85,8 +95,7 @@ function ProfilePage() {
           </Suspense>
 
           <div className="title">
-            <h1>Saved List</h1>
-            <button>Update Profile</button>
+            <h1>Saved properties</h1>
           </div>
 
           <Suspense fallback={<p>Loading....</p>}>
@@ -107,7 +116,7 @@ function ProfilePage() {
               resolve={data.chatResponse}
               errorElement={<p>Error loading chats!</p>}
             >
-              {(chatResponse) => <Chat chats={chatResponse.data} />}
+              {(chatResponse) => <Chat key={`${currentUser.id}:${session.current}`} chats={chatResponse.data} />}
             </Await>
           </Suspense>
         </div>

@@ -1,4 +1,4 @@
-@import "../../responsive.scss";
+@use "../../responsive.scss" as *;
 
 .listPage {
   display: flex;
@@ -105,4 +105,20 @@
       bottom: 15px;
     }
   }
+}
+
+.listPage { height: calc(100dvh - 100px); padding-bottom: 16px; }
+.listPage .contentArea .listContainer .wrapper { height: auto; overflow: visible; }
+.listPage .mapListToggle { background: #0f766e; border-radius: 10px; }
+@media (max-width: 767px) { .listPage { height: auto; min-height: 75vh; padding-bottom: 80px; } .listPage .contentArea { flex-direction: column; overflow: visible; } .listPage .contentArea .mapContainer { min-height: 420px; } .listPage .mapListToggle { display: flex; } .listPage .filterBar { position: static; } }
+
+.listPage .mapListToggle .toggle button { min-width: 52px; min-height: 44px; }
+.listPage .mapListToggle .toggle button[aria-pressed="true"] { background: #fef3c7; color: #1e293b; }
+@media (max-width: 767px) {
+  .listPage .contentArea .mapContainer.visible {
+    flex: none;
+    min-height: 0;
+    height: clamp(300px, 48dvh, 520px);
+  }
+  .listPage .contentArea .mapContainer .map { height: 100%; }
 }

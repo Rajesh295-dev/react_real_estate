@@ -1,4 +1,4 @@
-@import "../../responsive.scss";
+@use "../../responsive.scss" as *;
 
 .profileUpdatePage {
   height: 100%;
@@ -60,3 +60,5 @@
     }
   }
 }
+
+.profileUpdatePage input, .profileUpdatePage button { min-height: 44px; }

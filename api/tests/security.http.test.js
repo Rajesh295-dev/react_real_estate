@@ -71,11 +71,6 @@ mock.module("bcrypt", {
     defaultExport: blockedDependency("bcrypt"),
 });
 
-// Prevent external HTTP requests.
-mock.module("axios", {
-    defaultExport: blockedDependency("Axios"),
-});
-
 before(async () => {
     process.env.JWT_SECRET_KEY = TEST_SECRET;
     process.env.CLIENT_URL = "http://localhost";

@@ -1,13 +1,41 @@
-import { useState } from "react";
+import { useContext, useRef, useState } from "react";
 import "./newPostPage.scss";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css";
+import { AuthContext } from "../../context/AuthContext";
+import Quill from "quill";
+import DOMPurify from "dompurify";
+import "quill/dist/quill.snow.css";
+import { useEffect } from "react";
 import apiRequest from "../../library/apiRequest";
 import UploadWidget from "../../component/uploadWidget/uploadWidget";
 import { useNavigate } from "react-router-dom";
 
+function DescriptionEditor({ editorRef }) {
+  const host = useRef(null);
+  useEffect(() => {
+    const container = document.createElement("div");
+    host.current.appendChild(container);
+    const editor = new Quill(container, {
+      theme: "snow",
+      modules: { toolbar: [[{ header: [1, 2, false] }], ["bold", "italic", "underline", "strike"], [{ list: "ordered" }, { list: "bullet" }], ["link"], ["clean"]] },
+    });
+    editor.root.setAttribute("aria-labelledby", "desc-label");
+    editor.root.setAttribute("role", "textbox");
+    editor.root.setAttribute("aria-multiline", "true");
+    editorRef.current = editor;
+    const node = host.current;
+    return () => {
+      if (editorRef.current === editor) editorRef.current = null;
+      node.replaceChildren();
+    };
+  }, [editorRef]);
+  return <div ref={host} />;
+}
+
 function NewPostPage() {
-  const [value, setValue] = useState("");
+  const { session } = useContext(AuthContext);
+  const lock = useRef(false);
+  const [pending, setPending] = useState(false);
+  const editorRef = useRef(null);
   const [images, setImages] = useState([]);
   const [error, setError] = useState("");
 
@@ -15,10 +43,20 @@ function NewPostPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (lock.current) return;
+    lock.current = true;
+    const epoch = session.current;
+    setPending(true);
+    setError("");
     const formData = new FormData(e.target);
     const inputs = Object.fromEntries(formData);
 
     try {
+      const editor = editorRef.current;
+      if (!editor) throw new Error("Description editor unavailable");
+      editor.update();
+      const description = DOMPurify.sanitize(editor.getSemanticHTML());
+
       const res = await apiRequest.post("/posts", {
         postData: {
           title: inputs.title,
@@ -35,7 +73,7 @@ function NewPostPage() {
         },
 
         postDetail: {
-          desc: value,
+          desc: description,
           utilities: inputs.utilities,
           pet: inputs.pet,
           income: inputs.income,
@@ -45,10 +83,12 @@ function NewPostPage() {
           restaurant: parseInt(inputs.restaurant),
         },
       });
-      navigate("/" + res.data.id);
-    } catch (err) {
-      console.log(err);
-      setError(error);
+      if (session.current === epoch) navigate("/" + res.data.id);
+    } catch {
+      if (session.current === epoch) setError("Could not confirm listing creation. Check your listings before retrying.");
+    } finally {
+      lock.current = false;
+      setPending(false);
     }
   };
 
@@ -71,8 +111,8 @@ function NewPostPage() {
               <input id="address" name="address" type="text" />
             </div>
             <div className="item description">
-              <label htmlFor="desc">Description</label>
-              <ReactQuill theme="snow" onChange={setValue} value={value} />
+              <label id="desc-label">Description</label>
+              <DescriptionEditor editorRef={editorRef} />
             </div>
             <div className="item">
               <label htmlFor="city">City</label>
@@ -96,7 +136,7 @@ function NewPostPage() {
             </div>
             <div className="item">
               <label htmlFor="type">Type</label>
-              <select name="type">
+              <select id="type" name="type">
                 <option value="rent" defaultChecked>
                   Rent
                 </option>
@@ -104,8 +144,8 @@ function NewPostPage() {
               </select>
             </div>
             <div className="item">
-              <label htmlFor="type">Property</label>
-              <select name="property">
+              <label htmlFor="property">Property</label>
+              <select id="property" name="property">
                 <option value="apartment">Apartment</option>
                 <option value="house">House</option>
                 <option value="condo">Condo</option>
@@ -115,7 +155,7 @@ function NewPostPage() {
 
             <div className="item">
               <label htmlFor="utilities">Utilities Policy</label>
-              <select name="utilities">
+              <select id="utilities" name="utilities">
                 <option value="owner">Owner is responsible</option>
                 <option value="tenant">Tenant is responsible</option>
                 <option value="shared">Shared</option>
@@ -123,7 +163,7 @@ function NewPostPage() {
             </div>
             <div className="item">
               <label htmlFor="pet">Pet Policy</label>
-              <select name="pet">
+              <select id="pet" name="pet">
                 <option value="allowed">Allowed</option>
                 <option value="not-allowed">Not Allowed</option>
               </select>
@@ -153,8 +193,8 @@ function NewPostPage() {
               <label htmlFor="restaurant">Restaurant</label>
               <input min={0} id="restaurant" name="restaurant" type="number" />
             </div>
-            <button className="sendButton">Add</button>
-            {error && <span>error</span>}
+            <button className="sendButton" disabled={pending}>{pending ? "Creating…" : "Create listing"}</button>
+            {error && <span role="alert">{error}</span>}
           </form>
         </div>
       </div>

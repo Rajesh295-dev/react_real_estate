@@ -1,4 +1,4 @@
-@import "../../responsive.scss";
+@use "../../responsive.scss" as *;
 
 .profilePage {
   display: flex;
@@ -255,3 +255,12 @@
 //     height: 100%;
 //   }
 // }
+
+.profilePage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 24px; height: auto; overflow: visible; padding: 24px; }
+.profilePage .details, .profilePage .chatContainer { min-width: 0; height: auto; overflow: visible; margin: 0; padding: 20px; background: white; border: 1px solid #e2e8f0; border-radius: 16px; }
+.profilePage .details .wrapper { gap: 24px; }
+.profilePage .details .wrapper .title { flex-wrap: wrap; gap: 12px; }
+.profilePage .details .wrapper .title h1 { font-size: 1.35rem; }
+.profilePage .details .wrapper .info { overflow-wrap: anywhere; }
+.profilePage .profileAction, .profilePage .details .wrapper .info button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; background: #0f766e; color: white; border-radius: 10px; }
+@media (max-width: 1023px) { .profilePage { grid-template-columns: minmax(0, 1fr); padding: 12px; } }

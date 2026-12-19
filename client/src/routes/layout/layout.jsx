@@ -1,4 +1,4 @@
-import { Outlet, Navigate } from "react-router";
+import { Outlet, Navigate } from "react-router-dom";
 import "./layout.scss";
 import Navbar from "../../component/navbar/Navbar";
 import Footer from "../../component/footer/Footer";
@@ -27,7 +27,7 @@ function RequireAuth() {
   const { currentUser } = useContext(AuthContext);
 
   if (!currentUser) {
-    return <Naviagte to="/login" />;
+    return <Navigate to="/login" replace />;
   } else {
     return (
       currentUser && (

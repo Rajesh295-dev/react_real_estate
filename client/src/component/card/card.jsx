@@ -1,47 +1,16 @@
-import { useContext, useEffect, useState } from "react";
-import "./card.scss";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import apiRequest from "../../library/apiRequest";
-import { AuthContext } from "../../context/AuthContext";
-import { useNavigate, useLoaderData } from "react-router-dom";
+import "./card.scss";
+import { useSavedProperty } from "../../library/useSavedProperty";
 
 function Card({ item }) {
-  //console.log("first Image URL:", item.images);
-  //console.log("Type of item.images:", typeof item.images);
-  const post = useLoaderData();
-  const [saved, setSaved] = useState(post.isSaved);
-  const { currentUser } = useContext(AuthContext);
-  const navigate = useNavigate();
+  return <PropertyCard key={item.id} item={item} />;
+}
 
-  const [imageUrl, setImageUrl] = useState("");
-
-  useEffect(() => {
-    if (Array.isArray(item.images)) {
-      // If item.images is an array, use the first image
-      if (item.images.length > 0) {
-        setImageUrl(item.images[0]);
-        //console.log("Array of images:", item.images);
-      }
-    } else if (typeof item.images === "string") {
-      // If item.images is a string, use it directly
-      setImageUrl(item.images);
-      //console.log("Single image string:", item.images);
-    }
-  }, [item.images]);
-
-  const handleSave = async () => {
-    if (!currentUser) {
-      navigate("/login");
-    }
-    // AFTER REACT 19 UPDATE TO USEOPTIMISTIK HOOK
-    setSaved((prev) => !prev);
-    try {
-      await apiRequest.post("/users/save", { postId: post.id });
-    } catch (err) {
-      console.log(err);
-      setSaved((prev) => !prev);
-    }
-  };
+function PropertyCard({ item }) {
+  const { saved, saving, unknown, feedback, handleSave } = useSavedProperty(item);
+  const [failedImage, setFailedImage] = useState(null);
+  const imageUrl = Array.isArray(item.images) ? item.images[0] : item.images;
 
   return (
     <div className="card">
@@ -50,17 +19,15 @@ function Card({ item }) {
         state={{ post: item }}
         className="imageContainer"
       >
-        {imageUrl ? (
+        {imageUrl && imageUrl !== failedImage ? (
           <img
             src={imageUrl}
-            alt="Property Image"
-            onError={() => setImageUrl("")}
+            alt={item.title || "Property listing"}
+            onError={() => setFailedImage(imageUrl)}
           />
         ) : (
           <p>No image available</p>
         )}
-        {/* if there is list of images and only access array  */}
-        {/* <img src={item.images[0]} alt=""></img> */}
       </Link>
 
       <div className="textContainer">
@@ -88,20 +55,24 @@ function Card({ item }) {
             </div>
           </div>
           <div className="icons">
-            <div
+            <button
+              type="button"
+              disabled={saving || !item.id}
+              aria-label={`${unknown ? "Refresh saved status" : saved ? "Remove saved property" : "Save property"}: ${item.title}`}
+              aria-pressed={unknown ? "mixed" : saved}
               className="icon"
               style={{
-                backgroundColor: saved ? "#fece51" : "white",
+                backgroundColor: saved && !unknown ? "#0F766E" : "white",
+                color: saved && !unknown ? "white" : "inherit",
               }}
               onClick={handleSave}
             >
-              <img src="/save.png"></img>
-            </div>
-            <div className="icon">
-              <img src="/chat.png"></img>
-            </div>
+              <img src="/save.png" alt="" />
+            </button>
+
           </div>
         </div>
+        {feedback && <p role="status">{feedback}</p>}
       </div>
     </div>
   );

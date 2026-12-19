@@ -1,4 +1,4 @@
-@import "../../responsive.scss";
+@use "../../responsive.scss" as *;
 .singlePage {
   display: flex;
   height: 100%;
@@ -222,3 +222,11 @@
     }
   }
 }
+
+.singlePage { gap: 24px; padding: 24px; margin-left: 0; }
+.singlePage .details .wrapper { padding-right: 0; }
+.singlePage .features { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; }
+.singlePage .details .info .top .post .price, .singlePage .details .info .user { background: #e6f4f1; color: #115e59; }
+.singlePage .features .wrapper .sizes, .singlePage .features .wrapper .listHorizontal { flex-wrap: wrap; }
+.singlePage .features .wrapper .buttons button { border-color: #0f766e; min-height: 44px; }
+@media (max-width: 767px) { .singlePage { padding: 12px; flex-direction: column; } }

@@ -1,4 +1,3 @@
-import React from "react";
 import "./toggle.scss";
 
 function Toggle({ activeView, setActiveView, options }) {
@@ -7,6 +6,8 @@ function Toggle({ activeView, setActiveView, options }) {
       {options.map((option) => (
         <button
           key={option}
+          type="button"
+          aria-pressed={activeView === option}
           className={activeView === option ? "active" : ""}
           onClick={() => setActiveView(option)}
         >

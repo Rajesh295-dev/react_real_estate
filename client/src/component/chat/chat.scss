@@ -123,3 +123,28 @@
     }
   }
 }
+
+.chat .message:focus-visible, .chat .close:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+.chat .close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chat { gap: 16px; }
+.chat .messages { gap: 8px; max-height: 320px; overflow: auto; }
+.chat .messages h1 { color: #0f172a; font-size: 1.35rem; font-weight: 600; }
+.chat .messages .message { padding: 12px; gap: 10px; flex-wrap: wrap; border: 1px solid #e2e8f0; overflow-wrap: anywhere; }
+.chat .chatBox { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+.chat .chatBox .top { background: #e6f4f1; color: #115e59; padding: 12px; }
+.chat .chatBox .center { overflow: auto; padding: 12px; }
+.chat .chatBox .center .chatMessage { width: auto; max-width: 85%; overflow-wrap: anywhere; background: #f1f5f9; padding: 10px; border-radius: 10px; }
+.chat .chatBox .center .chatMessage span { background: transparent; color: #475569; }
+.chat .chatBox .bottom { border-color: #e2e8f0; min-height: 64px; }
+.chat .chatBox .bottom textarea { min-width: 0; padding: 10px; }
+.chat .chatBox .bottom button { background: #0f766e; color: white; min-width: 64px; }

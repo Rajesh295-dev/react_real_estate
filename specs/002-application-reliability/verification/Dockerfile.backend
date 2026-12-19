@@ -5,4 +5,4 @@ COPY --chown=node:node package.json yarn.lock ./
 COPY --chown=node:node prisma/schema.prisma ./prisma/schema.prisma
 USER node
 RUN PUPPETEER_SKIP_DOWNLOAD=true npm_config_build_from_source=true npm_config_nodedir=/usr/local npm_config_python=/usr/bin/python3 yarn install --frozen-lockfile --non-interactive
-RUN ./node_modules/.bin/prisma generate && node -e 'const a=require("node:assert/strict"); a.equal(require("bcrypt/package.json").version,"5.1.1"); a.equal(require("@prisma/client/package.json").version,"5.13.0"); const b=require("bcrypt"); const h=b.hashSync("synthetic",10); a.ok(b.compareSync("synthetic",h)); a.ok(!b.compareSync("wrong",h));'
+RUN ./node_modules/.bin/prisma generate && node -e 'const a=require("node:assert/strict"); a.equal(require("bcrypt/package.json").version,"6.0.0"); a.equal(require("@prisma/client/package.json").version,"5.13.0"); const b=require("bcrypt"); const h=b.hashSync("synthetic",10); a.ok(b.compareSync("synthetic",h)); a.ok(!b.compareSync("wrong",h));'

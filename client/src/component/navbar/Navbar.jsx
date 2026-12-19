@@ -7,9 +7,7 @@ import { useNotificationStore } from "../../library/notificationStore";
 function Navbar() {
   const [open, setOpen] = useState(false);
   const { currentUser } = useContext(AuthContext);
-  const fetch = useNotificationStore((state) => state.fetch);
   const number = useNotificationStore((state) => state.number);
-  if (currentUser) fetch();
   // Function to close the menu
   const handleCloseMenu = () => {
     setOpen(false);
@@ -18,20 +16,19 @@ function Navbar() {
   return (
     <nav className="nav">
       <div className="left">
-        <Link href="" className="logo">
+        <Link to="/" className="logo" aria-label="ReactEstate home">
           <span> ReactEstate </span>
-          <img src="/logo1.jpg" alt=""></img>
+
         </Link>
         <Link to="">Home</Link>
-        <Link to="/list">PropertyList</Link>
-        <a>About</a>
-        <a>Agents</a>
+        <Link to="/list">Explore properties</Link>
+
       </div>
 
       <div className="right">
         {currentUser ? (
           <div className="user">
-            <Link to="/profile">
+            <Link to="/profile" aria-label="View profile">
               <img src={currentUser.avatar || "/noavatar.jpg"} alt="" />
             </Link>
             <span>{currentUser.username}</span>
@@ -44,7 +41,7 @@ function Navbar() {
           <>
             <a href="/login">Sign In</a>
             <a href="/register" className="signUp">
-              Sing Up
+              Sign Up
             </a>
           </>
         )}
@@ -67,36 +64,26 @@ function Navbar() {
               />
             </Link>
           )}
-          <img
-            src="/menu.png"
-            alt=""
-            onClick={() => setOpen((prev) => !prev)}
-          />
+          <button type="button" aria-expanded={open} aria-controls="estate-menu" aria-label="Toggle navigation" onClick={() => setOpen(prev => !prev)}>Menu</button>
         </div>
 
         {/* <div className={open ? "menu active " : "menu"}>
           <Link to="">Home</Link>
           <a href="">About</a>
-          <Link to="/list">PropertyList</Link>
-          <a to="/list">PropertyList</a>
+          <Link to="/list">Explore properties</Link>
+          <a to="/list">Explore properties</a>
           <a href="">Agents</a>
           <a href="/login">Sign In</a>
           <a href="/register">Sign Up</a>
         </div> */}
 
-        <div className={open ? "menu active " : "menu"}>
-          <Link to="" onClick={handleCloseMenu}>
+        <div id="estate-menu" hidden={!open} className={open ? "menu active " : "menu"}>
+          <Link to="/" onClick={handleCloseMenu}>
             Home
           </Link>
-          <Link to="" onClick={handleCloseMenu}>
-            About
-          </Link>
           <Link to="/list" onClick={handleCloseMenu}>
-            PropertyList
+            Explore properties
           </Link>
-          <a href="" onClick={handleCloseMenu}>
-            Agents
-          </a>
           <a href="/login">Sign In</a>
           <a href="/register">Sign Up</a>
         </div>
