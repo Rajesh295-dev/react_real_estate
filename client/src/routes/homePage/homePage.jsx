@@ -36,7 +36,7 @@ export default function HomePage() {
           <SearchBar />
         </div>
       </section>
-    
+
       <section className="estateCategories">
         <div className="estateSectionHeading">
           <p className="estateSectionLabel">EXPLORE YOUR OPTIONS</p>
