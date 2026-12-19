@@ -1,12 +1,14 @@
 # ReactEstate
 
-**Full-stack real estate platform · Real-time communication · Legacy application modernization**
+**From traditional full-stack development to spec-driven, AI-assisted software modernization**
 
-ReactEstate is an end-to-end property discovery and management application with a React frontend, an Express REST API, MongoDB persistence, and an independent Socket.IO messaging service.
+ReactEstate is a full-stack real estate platform I originally developed several years ago. It enables property seekers to discover and filter listings, explore interactive maps, save properties, and communicate with listing owners in real time. Listing owners can create and manage properties through a personal dashboard.
 
-Originally built as a full-stack application, ReactEstate was subsequently modernized as a practical engineering exercise in maintaining a multi-service system: improving reliability, tightening authorization boundaries, upgrading legacy dependencies, and preserving user-facing functionality through evidence-based regression testing.
+I deliberately revisited my original codebase as an applied engineering experiment: **can modern AI development tools help evolve an existing, deployed application without breaking its functionality or compromising its security and reliability?**
 
-**[Live demo](https://www.reactestate.site)** · [Engineering case study](docs/engineering-case-study.md) · [Technical specifications](specs/002-application-reliability/spec.md)
+Instead of starting from scratch, I retained the existing React, Express, MongoDB and Socket.IO architecture and applied GitHub Spec Kit, structured design documentation, AI-assisted implementation, automated regression testing, and human-controlled acceptance decisions.
+
+**[Live application](https://www.reactestate.site) · [21-second messaging demo](docs/demos/ReactEstate-two-account-messaging.mp4) · [Engineering case study](docs/engineering-case-study.md) · [Technical specifications](specs/002-application-reliability/spec.md)**
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
@@ -15,33 +17,122 @@ Originally built as a full-stack application, ReactEstate was subsequently moder
 ![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma&logoColor=white)
 ![Socket.IO](https://img.shields.io/badge/Socket.IO-Real_Time-010101?logo=socketdotio&logoColor=white)
 
-## Application preview
+## Why ReactEstate?
 
-![ReactEstate desktop homepage](docs/screenshots/home-desktop.png)
+The real estate domain is not the primary subject of the experiment. I selected this particular application because it already combined several interdependent engineering concerns that make modernization more meaningful than generating a new application:
 
-| Property discovery — list and interactive map | Mobile experience |
+- **Frontend and integrations:** responsive UI, search and filtering, asynchronous state, maps, and media uploads.
+- **Backend and persistence:** REST contracts, authorization, ownership, database relationships, concurrent writes, and transactional integrity.
+- **Real-time systems:** authenticated socket sessions, message delivery, notification state, and connection recovery.
+- **Delivery:** separate service configuration and an existing public deployment.
+
+These concerns are transferable to digital marketplaces and data-driven enterprise applications. More importantly, the original repository provides a genuine historical baseline: existing behavior, architectural decisions and technical debt that changes must account for.
+
+| Original application | Modernization initiative |
 | --- | --- |
-| ![Desktop search results and map](docs/screenshots/list-desktop.png) | ![Responsive mobile home page](docs/screenshots/home-mobile.png) |
+| Developed using traditional full-stack practices | Specification-driven, AI-assisted incremental changes |
+| Established product workflows and service boundaries | Existing behavior and boundaries treated as constraints |
+| Legacy dependencies and accumulated technical debt | Targeted remediation with compatibility and regression checks |
+| Existing implementation as the baseline | Isolated candidates, source-integrity checks, and documented acceptance evidence |
 
-![Messaging interface with conversations and chat history](docs/screenshots/chat.png)
+The experiment focuses on **safe legacy application modernization (case study 02)** and **controlled AI-assisted software development (case study 03)**. Real-time messaging (case study 01) is presented through a product walkthrough and the technical architecture.
 
-*Screenshots from browser qualification using synthetic property listings and accounts. They illustrate the modernized interface, not a verification of the current production deployment.*
+## Engineering validation and measured outcomes
 
-## Why this project?
+| Qualification | Observed result | Scope |
+| --- | ---: | --- |
+| Backend unit tests | **70/70** | Qualified isolated backend runtime |
+| Database integration | **5/5 suites** | Synthetic MongoDB workflows, concurrency, rollback, and message integrity |
+| Browser regression | **21/21** | Synthetic API/socket fixtures at 375, 768, and 1440 px |
+| Actual Socket.IO server | **19/19** | Synthetic credentials, authenticated polling/WebSocket, delivery authorization and expiry |
+| Listing creation | **5/5** | Normal editor input, synthetic submission, and detail navigation |
+| Dependency audit findings | **366 → 1** | Reported occurrences across dependency audits; 99.73% reduction |
+| Staged-source secret scan | **Zero findings** | Reviewed staged changes, not historical commits |
+| Frontend quality | **Lint and build passed** | Node.js 22-qualified candidate |
 
-Building a new CRUD application is only one part of software engineering. Maintaining an existing system requires a different set of decisions: identifying weaknesses, understanding dependencies between services, upgrading without breaking existing contracts, and demonstrating that changes actually work.
+These results describe separate qualification activities with potentially overlapping coverage. They are not a single aggregate test count or a claim of comprehensive production certification. The browser regression was completed before the final targeted listing-editor correction, which received separate acceptance.
 
-ReactEstate was selected for modernization because it already combined multiple real application concerns: authentication, database relationships, concurrent writes, frontend state, external integrations, and event-driven communication. It provided a meaningful environment to exercise full-stack engineering, technical risk management, and controlled AI-assisted development together.
+Detailed evidence: [runtime reproducibility and verification](specs/002-application-reliability/verification/runtime-reproducibility.md) · [security remediation record](docs/security/SEC-001.md).
+
+## Application showcase
+
+![ReactEstate desktop homepage with video hero and property search](docs/screenshots/tour/home.webp)
+
+| Property discovery — filtered listings and interactive map | User dashboard — saved properties, listings and conversations |
+| --- | --- |
+| ![Property search results with map markers](docs/screenshots/tour/browse.webp) | ![Account dashboard overview](docs/screenshots/tour/dashboard.webp) |
+
+### Real-time messaging walkthrough — Case study 01
+
+[![Two independent ReactEstate sessions showing the same conversation](docs/screenshots/tour/two-account-messaging.webp)](docs/demos/ReactEstate-two-account-messaging.mp4)
+
+**[Watch the two-account messaging demo (21 seconds, MP4)](docs/demos/ReactEstate-two-account-messaging.mp4)**
+
+The walkthrough shows a prospective tenant sending a message, the property owner receiving an unread bell notification and opening the conversation, the owner's reply triggering a notification for the tenant, and both sessions displaying the final message.
+
+The video uses the ReactEstate frontend and actual Socket.IO service, with simulated REST responses and synthetic accounts and property listings. It demonstrates the interaction and live event relay, not production API or database acceptance. No account is needed to watch the video.
+
+### Explore the application
+
+<details>
+<summary><strong>Property discovery and responsive experience</strong></summary>
+
+**Property categories — apartments, houses, condos and land**
+
+![Property category cards on the homepage](docs/screenshots/tour/categories.webp)
+
+| Property detail — photos, contact, pricing, amenities and map | Responsive mobile homepage |
+| --- | --- |
+| ![Full property detail page](docs/screenshots/tour/property.webp) | <img src="docs/screenshots/tour/mobile.webp" alt="Mobile homepage with responsive property search" width="330"> |
+
+</details>
+
+<details>
+<summary><strong>Dashboard, saved properties and listing management</strong></summary>
+
+| Saved properties | My listings — edit and delete actions |
+| --- | --- |
+| ![Saved property collection](docs/screenshots/tour/saved.webp) | ![Property management dashboard](docs/screenshots/tour/listings.webp) |
+
+| Create a property listing | Edit a property listing |
+| --- | --- |
+| ![New listing form with property information and rich-text editor](docs/screenshots/tour/create.webp) | ![Edit listing form with existing property details and photos](docs/screenshots/tour/edit.webp) |
+
+</details>
+
+<details>
+<summary><strong>Account access and profile management</strong></summary>
+
+| Sign in | Register |
+| --- | --- |
+| ![Sign-in form](docs/screenshots/tour/signin.webp) | ![Account creation form](docs/screenshots/tour/register.webp) |
+
+**Account settings**
+
+![Profile account settings](docs/screenshots/tour/account.webp)
+
+</details>
+
+<details>
+<summary><strong>Notification center and conversation interface</strong></summary>
+
+| Unread notification bell and message preview | Conversation and live message history |
+| --- | --- |
+| ![Unread message notification dropdown](docs/screenshots/tour/notifications.webp) | ![Messaging interface with conversations and message history](docs/screenshots/tour/messages.webp) |
+
+</details>
+
+*The screenshots show the application UI in a controlled browser demonstration with sample data. They do not constitute verification of the current production deployment.*
 
 ## Product capabilities
 
 | Capability | What it enables |
 | --- | --- |
 | Property discovery | Search, filter, and browse listings with interactive location maps |
-| Property management | Create listings with formatted descriptions, images, and property details |
+| Property management | Create, edit, and delete owned listings with formatted descriptions, images, and property details |
 | Saved properties | Save and remove listings with persistent, user-specific state |
-| Account management | Registration, authentication, protected routes, and profile management |
-| Real-time messaging | Conversation-based communication, read-state handling, and connection recovery |
+| Account management | Registration, authentication, protected routes, account settings, and a personal dashboard |
+| Real-time messaging | Conversation-based communication, unread bell notifications, message previews, direct conversation access, read-state handling, and connection recovery |
 | Responsive interface | Desktop and mobile layouts, labeled controls, keyboard navigation, and empty states |
 
 ## Architecture
@@ -84,6 +175,36 @@ sequenceDiagram
 
 Connection tickets are short-lived and renewed by the frontend. Signed delivery credentials bind the sender, recipients, and message content. Reconnect and logout behavior are included in browser regression qualification. The implementation does not claim distributed exactly-once delivery or immediate revocation of every outstanding socket ticket.
 
+## Engineering case studies
+
+### 02 — Safe legacy application modernization
+
+**Problem.** An established application had accumulated dependency and reliability issues, while its existing user workflows and service architecture still had value.
+
+**Approach.** Preserve the architecture rather than introduce an unnecessary rewrite. Remove obsolete dependencies and unsafe diagnostics, strengthen authorization and transactional operations, and correct frontend lifecycle and navigation issues through incremental changes.
+
+**Verification.** Use qualified backend and MongoDB integration tests to evaluate data consistency, ownership and failure handling; exercise browser workflows across desktop, tablet and mobile widths; validate the actual Socket.IO server separately from synthetic browser fixtures.
+
+**Outcome and trade-offs.** Reported dependency audit occurrences decreased from 366 to 1. The isolated qualification results are documented above. Preserving the stack reduced migration scope but retained some legacy constraints, including the remaining low-severity advisory. Production acceptance and historical credential remediation are separate concerns rather than implied by local test success.
+
+### 03 — Controlled AI-assisted software development
+
+**Problem.** AI-generated code can satisfy a narrow prompt while violating existing behavior, architectural constraints or security requirements. Compilation alone is not sufficient evidence of correctness.
+
+**Approach.** Define requirements and acceptance criteria with Spec Kit, use design standards to constrain interface changes, and evaluate AI-assisted changes in isolated candidates. Source-integrity checks and human review connect the evaluated source to the acceptance decision.
+
+**Verification.** Combine static checks, database integration, browser regressions and actual socket-server qualification. When a candidate requires correction, validate the affected behavior again. For example, the targeted final listing-editor correction received its own five-scenario acceptance after the broader browser regression.
+
+**Outcome and trade-offs.** The workflow provides recorded evidence of how changes were evaluated and accepted. Isolation, testing and review require additional engineering effort; their purpose is to reduce uncertainty, not to maximize the volume of generated code. This is an applied case study in engineering with AI, not a claim that ReactEstate contains an AI-powered product feature or that AI accelerated development by a measured amount.
+
+**Technical reading**
+
+- [Engineering case study](docs/engineering-case-study.md)
+- [Application reliability specification](specs/002-application-reliability/spec.md)
+- [Runtime reproducibility and verification](specs/002-application-reliability/verification/runtime-reproducibility.md)
+- [Security remediation record](docs/security/SEC-001.md)
+- [Frontend design system](DESIGN.md)
+
 ## Engineering modernization
 
 | Area | Engineering work | Why it matters |
@@ -95,42 +216,34 @@ Connection tickets are short-lived and renewed by the frontend. Signed delivery 
 | Maintainability | Separate service responsibilities, documented environment contracts, reusable frontend components, and verification evidence | Makes the project easier to understand, modify, and review |
 | User experience | Responsive layouts, list/map behavior, keyboard controls, empty states, and accessible form elements | Preserves useful behavior across viewport sizes and interaction methods |
 
-### Measured results
+## AI-assisted engineering workflow
 
-| Qualification | Observed result | Scope |
-| --- | ---: | --- |
-| Backend unit tests | **70/70** | Qualified isolated backend runtime |
-| Database integration | **5/5 suites** | Synthetic MongoDB workflows, concurrency, rollback, and message integrity |
-| Browser regression | **21/21** | Synthetic API/socket fixtures at 375, 768, and 1440 px |
-| Actual Socket.IO server | **19/19** | Synthetic credentials, authenticated polling/WebSocket, delivery authorization and expiry |
-| Listing creation | **5/5** | Normal editor input, synthetic submission, and detail navigation |
-| Dependency audit findings | **366 → 1** | Reported occurrences across dependency audits; 99.7% reduction |
-| Staged-source secret scan | **Zero findings** | Reviewed staged changes, not historical commits |
-| Frontend quality | **Lint and build passed** | Node.js 22-qualified candidate |
+The modernization used [GitHub Spec Kit](https://github.com/github/spec-kit) to structure requirements and acceptance criteria, with [DESIGN.md](DESIGN.md) defining frontend design constraints. AI coding agents, including Codex, supported implementation and debugging; GitHub Copilot contributed to codebase review. The workflow separates implementation from acceptance.
 
-These results describe separate qualification activities with potentially overlapping coverage. They are not a single aggregate test count or a claim of comprehensive production certification. The browser regression was completed before the final targeted listing-editor correction, which received separate acceptance.
+| Practice | Engineering purpose |
+| --- | --- |
+| GitHub Spec Kit | Translate reliability requirements into specifications, plans, tasks, and acceptance criteria |
+| DESIGN.md | Define frontend design standards and preserve interface consistency |
+| AI coding assistance | Support implementation, debugging, refactoring, and verification preparation |
+| Isolated candidate qualification | Evaluate changes in qualified runtimes before accepting them |
+| Source-integrity checks | Verify the source under review matches the candidate being evaluated |
+| Automated verification | Exercise functionality, security boundaries, data integrity, and regression scenarios |
+| Human acceptance | Review evidence and decide whether a candidate is suitable for publication |
 
-## Engineering case studies
+```mermaid
+flowchart TD
+    A["Existing application baseline"] --> B["Discover risks and specify requirements"]
+    B --> C["Define design constraints and acceptance criteria"]
+    C --> D["AI-assisted incremental implementation"]
+    D --> E["Isolated candidate qualification"]
+    E --> F{"Acceptance criteria met?"}
+    F -->|No| G["Investigate and correct"]
+    G --> D
+    F -->|Yes| H["Human review and acceptance"]
+    H --> I["Commit and document evidence"]
+```
 
-### 01 — Real-time communication reliability
-
-Explore how the application handles authenticated socket connections, credential expiry and renewal, conversation ownership, duplicate delivery, and recovery after server disconnection.
-
-### 02 — Safe legacy application modernization
-
-Examine how dependency remediation, transactional correctness, frontend lifecycle fixes, and regression evidence were used to modernize an existing system without abandoning its architecture.
-
-### 03 — Controlled AI-assisted software development
-
-AI was used to support specification-driven implementation and verification preparation. The workflow incorporated isolated candidates, source-integrity checks, controlled acceptance gates, and human review before publication. Automated evidence was used to evaluate changes rather than treating AI-generated implementation as inherently correct.
-
-**Technical reading:**
-
-- [Engineering case study](docs/engineering-case-study.md)
-- [Application reliability specification](specs/002-application-reliability/spec.md)
-- [Runtime reproducibility and verification](specs/002-application-reliability/verification/runtime-reproducibility.md)
-- [Security remediation record](docs/security/SEC-001.md)
-- [Frontend design system](DESIGN.md)
+AI assistance does not establish correctness by itself. Acceptance depends on the implementation satisfying requirements and on the available verification evidence.
 
 ## Technology stack
 
@@ -154,7 +267,7 @@ react_real_estate/
 ├── api/                REST controllers, routes, middleware and Prisma
 │   └── tests/          Backend regression and integration tests
 ├── socket/             Authenticated real-time communication service
-├── docs/               Engineering, security and design documentation
+├── docs/               Engineering, security, design and application walkthroughs
 ├── specs/              Requirements, acceptance criteria and verification evidence
 ├── DESIGN.md           Frontend design standards
 └── readme.md           Project introduction and development guide
@@ -240,7 +353,17 @@ yarn --cwd client lint
 yarn --cwd client build
 ```
 
-The modernization is committed to the repository. Qualification evidence is documented under `specs/` and `docs/`. One low-severity dependency advisory remains; historical credential remediation and production deployment acceptance remain unconfirmed. Dedicated adversarial editor testing is incomplete, and continuous live notification-count synchronization is not established. See the [case study](docs/engineering-case-study.md) and [security record](docs/security/SEC-001.md) for the detailed scope and limitations.
+These commands run the backend test suite and frontend checks. The full qualification also includes isolated database, browser, and socket-server activities; see the [runtime verification documentation](specs/002-application-reliability/verification/runtime-reproducibility.md) for their scope and reproducibility.
+
+The modernization is committed to the repository. The following limitations remain documented:
+
+- One low-severity dependency advisory remains.
+- The staged-source secret scan does not establish that historical credentials have been remediated.
+- Acceptance of the current production deployment remains unconfirmed.
+- Dedicated adversarial editor testing is incomplete.
+- Continuous live notification-count synchronization is not established.
+
+See the [engineering case study](docs/engineering-case-study.md) and [security record](docs/security/SEC-001.md) for details.
 
 ## Author
 
@@ -248,4 +371,4 @@ The modernization is committed to the repository. Qualification evidence is docu
 
 [GitHub](https://github.com/Rajesh295-dev) · [LinkedIn](https://www.linkedin.com/in/rajesh-gautam-dev/)
 
-ReactEstate is an independent portfolio and engineering case-study project.
+ReactEstate is an independently developed application and modernization case study, not a commercial-scale marketplace or a controlled benchmark of AI productivity.
