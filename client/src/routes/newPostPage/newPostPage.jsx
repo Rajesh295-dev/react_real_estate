@@ -78,9 +78,6 @@ function NewPostPage() {
           pet: inputs.pet,
           income: inputs.income,
           size: parseInt(inputs.size),
-          school: parseInt(inputs.school),
-          bus: parseInt(inputs.bus),
-          restaurant: parseInt(inputs.restaurant),
         },
       });
       if (session.current === epoch) navigate("/" + res.data.id);
@@ -180,18 +177,6 @@ function NewPostPage() {
             <div className="item">
               <label htmlFor="size">Total Size (sqft)</label>
               <input min={0} id="size" name="size" type="number" />
-            </div>
-            <div className="item">
-              <label htmlFor="school">School</label>
-              <input min={0} id="school" name="school" type="number" />
-            </div>
-            <div className="item">
-              <label htmlFor="bus">bus</label>
-              <input min={0} id="bus" name="bus" type="number" />
-            </div>
-            <div className="item">
-              <label htmlFor="restaurant">Restaurant</label>
-              <input min={0} id="restaurant" name="restaurant" type="number" />
             </div>
             <button className="sendButton" disabled={pending}>{pending ? "Creating…" : "Create listing"}</button>
             {error && <span role="alert">{error}</span>}
