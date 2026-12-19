@@ -9,6 +9,8 @@ import userRoute from "./routes/user.route.js";
 import chatRoute from "./routes/chat.route.js";
 import messageRoute from "./routes/message.route.js";
 
+import neighborhoodRoute from "./routes/neighborhood.route.js";
+
 const app = express();
 
 // Middleware
@@ -29,6 +31,7 @@ app.use("/api/users", userRoute);
 app.use("/api/posts", postRoute);
 app.use("/api/chats", chatRoute);
 app.use("/api/messages", messageRoute);
+app.use("/api/neighborhood", neighborhoodRoute);
 
 // Root endpoint
 app.get("/", (req, res) => {

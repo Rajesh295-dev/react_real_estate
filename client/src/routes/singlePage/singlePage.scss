@@ -230,3 +230,165 @@
 .singlePage .features .wrapper .sizes, .singlePage .features .wrapper .listHorizontal { flex-wrap: wrap; }
 .singlePage .features .wrapper .buttons button { border-color: #0f766e; min-height: 44px; }
 @media (max-width: 767px) { .singlePage { padding: 12px; flex-direction: column; } }
+
+/* Property location and neighborhood amenities */
+.singlePage .features .wrapper .locationAmenities {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  min-width: 0;
+
+  .locationHeader {
+    h2 {
+      color: #1e293b;
+      font-size: 21px;
+      font-weight: 650;
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+    }
+
+    p {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+
+  .mapContainer {
+    height: 280px;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+  }
+
+  .locationActions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #475569;
+
+      img {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  .directionsLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #0f766e;
+    border-radius: 8px;
+    color: #0f766e;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: #f0fdfa;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #0f766e;
+      outline-offset: 3px;
+    }
+  }
+
+  .locationUnavailable {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 480px) {
+    padding: 14px;
+
+    .mapContainer {
+      height: 230px;
+    }
+
+  }
+}
+
+/* Compact property specifications */
+.singlePage .features .wrapper {
+  gap: 12px;
+
+  > .title {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 650;
+  }
+
+  .listVertical {
+    padding: 10px 12px;
+    gap: 8px;
+    border-radius: 10px;
+
+    .feature {
+      gap: 10px;
+
+      > img {
+        width: 20px;
+        height: 20px;
+      }
+
+      .featureText {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+
+        span {
+          font-size: 13px;
+          font-weight: 600;
+        }
+
+        p {
+          font-size: 13px;
+          margin: 0;
+          color: #64748b;
+        }
+      }
+    }
+  }
+
+  .sizes {
+    gap: 8px;
+
+    .size {
+      padding: 8px 10px;
+      gap: 6px;
+      font-size: 13px;
+      border-radius: 8px;
+
+      img {
+        width: 18px;
+        height: 18px;
+      }
+    }
+  }
+}
