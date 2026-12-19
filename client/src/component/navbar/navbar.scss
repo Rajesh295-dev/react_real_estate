@@ -28,7 +28,7 @@
 //     display: flex;
 //     align-items: center;
 //     cursor: pointer;
-//     gap: 50px;
+//     gap: 28px;
 
 //     .logo {
 //       font-weight: bold;
@@ -194,7 +194,7 @@
     display: flex;
     align-items: center;
     cursor: pointer;
-    gap: 50px;
+    gap: 28px;
 
     .logo {
       font-weight: bold;
@@ -231,8 +231,8 @@
     }
 
     a {
-      padding: 12px 24px;
-      margin: 20px;
+      padding: 10px 16px;
+      margin: 0 6px;
     }
 
     .user {
@@ -357,7 +357,7 @@
   }
 }
 
-.nav { min-height: 72px; height: auto; padding: 12px 24px; }
+.nav { min-height: 64px; height: auto; padding: 6px 24px; }
 .nav .logo { color: #0f766e; }
 .nav .left .logo span { display: inline; }
 @media (min-width: 739px) and (max-width: 1024px) {

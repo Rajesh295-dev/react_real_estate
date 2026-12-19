@@ -16,7 +16,7 @@ function Layout() {
         {" "}
         <Outlet />
       </div>
-      <div>
+      <div className="layoutFooter">
         <Footer />
       </div>
     </div>
