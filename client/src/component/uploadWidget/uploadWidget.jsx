@@ -26,7 +26,7 @@ function UploadWidget({ uwConfig, setState }) {
   }, [loaded]);
 
   const initializeCloudinaryWidget = () => {
-    if (loaded) {
+    if (loaded && window.cloudinary?.createUploadWidget) {
       var myWidget = window.cloudinary.createUploadWidget(
         uwConfig,
         (error, result) => {
@@ -37,24 +37,20 @@ function UploadWidget({ uwConfig, setState }) {
         }
       );
 
-      document.getElementById("upload_widget").addEventListener(
-        "click",
-        function () {
-          myWidget.open();
-        },
-        false
-      );
+      myWidget.open();
     }
   };
 
   return (
     <CloudinaryScriptContext.Provider value={{ loaded }}>
       <button
+        type="button"
+        disabled={!loaded}
         id="upload_widget"
         className="cloudinary-button"
         onClick={initializeCloudinaryWidget}
       >
-        Upload
+        {loaded ? "Upload photos" : "Loading uploader…"}
       </button>
     </CloudinaryScriptContext.Provider>
   );

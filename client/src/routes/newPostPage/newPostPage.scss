@@ -1,81 +1,298 @@
 .newPostPage {
-  height: 100%;
-  display: flex;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  box-sizing: border-box;
+  color: #172b35;
 
-  .formContainer {
-    flex: 3;
-    overflow: scroll;
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
-    .wrapper {
-      margin: 30px 50px 100px 0px;
+  .listingHeader {
+    margin-bottom: 28px;
 
-      form {
-        display: flex;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 20px;
+    .eyebrow {
+      color: #34766c;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+    }
 
-        .item {
-          width: 30%;
-          display: flex;
-          flex-direction: column;
-          gap: 5px;
+    h1 {
+      font-size: clamp(26px, 3vw, 34px);
+      letter-spacing: -0.8px;
+      margin: 8px 0;
+    }
 
-          label {
-          }
-
-          input {
-            padding: 20px;
-            border-radius: 5px;
-            border: 1px solid gray;
-          }
-
-          select {
-            padding: 19px;
-          }
-
-          &.description {
-            width: 100%;
-            height: 320px;
-
-            .quill > .ql-container > .ql-editor {
-              height: 200px;
-              font-size: 16px;
-            }
-          }
-        }
-        .sendButton {
-          width: 30%;
-          border-radius: 5px;
-          border: none;
-          background-color: teal;
-          color: white;
-          font-weight: bold;
-          cursor: pointer;
-        }
-      }
+    p {
+      color: #64748b;
+      font-size: 14px;
     }
   }
 
-  .sideContainer {
-    flex: 2;
-    background-color: #fcf5f3;
+  .listingLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .listingForm,
+  .listingSidebar {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .listingSection {
+    background: #fff;
+    border: 1px solid #e2e8e6;
+    border-radius: 14px;
+    padding: 24px;
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    > p {
+      margin: 0 0 20px;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+
+  .fieldGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .fullWidth {
+    grid-column: 1 / -1;
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #d5dedb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: #172b35;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #34766c;
+      outline-offset: 1px;
+    }
+  }
+
+  .listingSection .fieldHint {
+    margin: 14px 0 0;
+    font-size: 12px;
+  }
+
+  .description {
+    .ql-toolbar {
+      border-color: #d5dedb;
+      border-radius: 8px 8px 0 0;
+      background: #f8faf9;
+    }
+
+    .ql-container {
+      border-color: #d5dedb;
+      border-radius: 0 0 8px 8px;
+      height: auto;
+    }
+
+    .ql-editor {
+      min-height: 140px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  }
+
+  .uploadArea {
+    border: 1.5px dashed #a6c2bc;
+    border-radius: 12px;
+    background: #f3f8f6;
+    padding: 28px 14px;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    color: #34766c;
+
+    strong {
+      font-size: 14px;
+    }
+
+    span {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .cloudinary-button {
+      background: #34766c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      min-height: 44px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  }
+
+  .listingSection .photoCount {
+    margin: 16px 0 10px;
+  }
+
+  .photoGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .photoPreview {
+    position: relative;
+    aspect-ratio: 4 / 3;
 
     img {
-      width: 50%;
-      height: 180px;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border-radius: 5px;
+      border-radius: 8px;
+    }
+
+    button {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #172b35;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .coverLabel {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: #172b35;
+      color: white;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+  }
+
+  .listingTips {
+    background: #f3f8f6;
+
+    ul {
+      margin: 14px 0 0;
+      padding-left: 18px;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    li {
+      margin-bottom: 7px;
+    }
+  }
+
+  .listingActions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+
+    p {
+      font-size: 13px;
+      color: #64748b;
+    }
+  }
+
+  .sendButton {
+    min-height: 48px;
+    background: #34766c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 30px;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  button:focus-visible {
+    outline: 2px solid #34766c;
+    outline-offset: 3px;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .listingError {
+    width: 100%;
+    background: #fef2f2;
+    color: #991b1b;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 850px) {
+    .listingLayout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    padding: 20px 14px 40px;
+
+    .listingSection {
+      padding: 16px;
+    }
+
+    .fieldGrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sendButton {
+      width: 100%;
     }
   }
 }
-
-.newPostPage input, .newPostPage select, .newPostPage button { min-height: 44px; }
-
-.newPostPage .formContainer .wrapper form .item input, .newPostPage .formContainer .wrapper form .item select { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; }
-.newPostPage .formContainer .wrapper form .sendButton { background: #0f766e; color: white; border-radius: 10px; }
