@@ -58,7 +58,7 @@ function PropertyCard({ item }) {
         await apiRequest.post("/chats", { receiverId });
       }
 
-      if (session.current === epoch) navigate("/profile");
+      if (session.current === epoch) navigate("/profile?section=messages");
     } catch (error) {
       if (session.current !== epoch) return;
 
@@ -130,7 +130,19 @@ function PropertyCard({ item }) {
               }}
               onClick={handleSave}
             >
-              <img src="/save.png" alt="" />
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill={saved && !unknown ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 3h12v18l-6-4-6 4V3z" />
+              </svg>
             </button>
 
             <button
@@ -146,7 +158,9 @@ function PropertyCard({ item }) {
 
           </div>
         </div>
-        {feedback && <p role="status">{feedback}</p>}
+        <p className="saveFeedback" role="status">
+          {feedback || ""}
+        </p>
         {chatError && <p role="alert">{chatError}</p>}
       </div>
     </div>

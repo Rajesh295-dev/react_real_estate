@@ -15,6 +15,8 @@ function appendMessage(chat, id, message) {
 
 function Chat({ chats }) {
   const [chat, setChat] = useState(null);
+  const [search, setSearch] = useState("");
+
   const { currentUser, session } = useContext(AuthContext);
   const epoch = session.current;
   const sendLock = useRef(false);
@@ -22,7 +24,8 @@ function Chat({ chats }) {
 
   const messageEndRef = useRef();
   useEffect(() => {
-    messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const history = messageEndRef.current?.parentElement;
+    if (history) history.scrollTop = history.scrollHeight;
   }, [chat]);
 
   const decrease = useNotificationStore((state) => state.decrease);
@@ -119,73 +122,199 @@ function Chat({ chats }) {
     };
   }, [socket, activeId, session, epoch]);
 
+  const filteredChats = chats.filter((conversation) =>
+    `${conversation.receiver?.username || ""} ${conversation.lastMessage || ""}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase())
+  );
+
   return (
-    <div className="chat">
-      <div className="messages">
-        <h1>Messages</h1>
-        {!chat && error && <p role="alert">{error}</p>}
-        {!chats.length && <p>No conversations yet.</p>}
-        {chats.map((c) => (
-          <div
-            className="message"
-            key={c.id}
-            style={{
-              backgroundColor:
-                c.seenBy.includes(currentUser.id) || readIds.has(c.id) || chat?.id === c.id
-                  ? "white"
-                  : "#e6f4f1",
-            }}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleOpenChat(c.id, c.receiver); } }}
-            onClick={() => handleOpenChat(c.id, c.receiver)}
+    <div className={`chat ${chat ? "hasActiveChat" : ""}`}>
+      <aside className="messages">
+        <div className="conversationHeading">
+          <h2>Messages</h2>
+          <p>Your conversations</p>
+        </div>
+
+        <div className="conversationSearch">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            aria-hidden="true"
           >
-            <img src={c.receiver.avatar || "./noavatar.jpg"} alt="" />
-            <span>{c.receiver.username}</span>
-            <p>{c.lastMessage}</p>
-          </div>
-        ))}
-      </div>
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search conversations"
+            aria-label="Search conversations"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
 
-      {chat && (
-        <div className="chatBox">
-          <div className="top">
+        {!chat && error && <p className="chatError" role="alert">{error}</p>}
+
+        <div className="conversationList">
+          {!filteredChats.length && (
+            <p className="conversationEmpty">
+              {search.trim()
+                ? "No matching conversations."
+                : "No conversations yet."}
+            </p>
+          )}
+
+          {filteredChats.map((c) => {
+            const unread =
+              !c.seenBy.includes(currentUser.id) &&
+              !readIds.has(c.id) &&
+              chat?.id !== c.id;
+
+            return (
+              <button
+                type="button"
+                className={`message ${chat?.id === c.id ? "selected" : ""}`}
+                aria-pressed={chat?.id === c.id}
+                key={c.id}
+                onClick={() => handleOpenChat(c.id, c.receiver)}
+              >
+                <img
+                  src={c.receiver.avatar || "/noavatar.jpg"}
+                  alt=""
+                />
+                <div className="conversationDetails">
+                  <strong>{c.receiver.username}</strong>
+                  <span>{c.lastMessage || "Start a conversation"}</span>
+                </div>
+                {unread && (
+                  <span className="unreadDot" aria-label="Unread messages" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      {chat ? (
+        <section className="chatBox" aria-label="Active conversation">
+          <header className="top">
             <div className="user">
-              <img src={chat.receiver.avatar || "./noavatar.jpg"} alt="" />
-              <span>{chat.receiver.username}</span>
+              <img
+                src={chat.receiver.avatar || "/noavatar.jpg"}
+                alt=""
+              />
+              <div>
+                <strong>{chat.receiver.username}</strong>
+                <small>Property conversation</small>
+              </div>
             </div>
-            <button type="button" className="close" aria-label="Close conversation" onClick={closeChat}>
-              X
-            </button>
-          </div>
 
-          <div className="center" role="log" aria-label="Conversation messages">
+            <button
+              type="button"
+              className="close"
+              aria-label="Close conversation"
+              onClick={closeChat}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </header>
+
+          <div
+            className="center"
+            role="log"
+            aria-label="Conversation messages"
+          >
+            {!chat.messages.length && (
+              <div className="chatEmpty">
+                <h3>Start the conversation</h3>
+                <p>Send a message to discuss the property or arrange a viewing.</p>
+              </div>
+            )}
+
             {chat.messages.map((message) => (
               <div
-                className="chatMessage"
-                style={{
-                  alignSelf:
-                    message.userId === currentUser.id
-                      ? "flex-end"
-                      : "flex-start",
-                  textAlign:
-                    message.userId === currentUser.id ? "right" : "left",
-                }}
+                className={`chatMessage ${
+                  message.userId === currentUser.id ? "own" : "incoming"
+                }`}
                 key={message.id}
               >
-                <p>{message.text} </p>
-                <span>{format(message.createdAt)}</span>
+                <p>{message.text}</p>
+                <time dateTime={message.createdAt}>
+                  {format(message.createdAt)}
+                </time>
               </div>
             ))}
 
-            <div ref={messageEndRef}></div>
+            <div ref={messageEndRef} />
           </div>
-          {error && <p role="alert">{error}</p>}
+
+          {error && <p className="chatError" role="alert">{error}</p>}
+
           <form className="bottom" onSubmit={handleSubmit}>
-            <textarea name="text" aria-label="Message" disabled={sending} required />
-            <button disabled={sending}>{sending ? "Sending..." : "Send"}</button>
+            <textarea
+              name="text"
+              aria-label="Message"
+              placeholder="Type your message..."
+              rows={1}
+              disabled={sending}
+              required
+            />
+
+            <button
+              type="submit"
+              disabled={sending}
+              aria-label={sending ? "Sending message" : "Send message"}
+              title={sending ? "Sending message" : "Send message"}
+            >
+              <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+              </svg>
+            </button>
           </form>
-        </div>
+        </section>
+      ) : (
+        <section className="chatPlaceholder">
+          <div className="chatPlaceholderIcon">
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.2A8.5 8.5 0 1 1 21 11.5Z" />
+            </svg>
+          </div>
+          <h3>Your messages</h3>
+          <p>Select a conversation to view messages and connect with property owners.</p>
+        </section>
       )}
     </div>
   );

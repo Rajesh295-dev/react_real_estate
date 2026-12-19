@@ -1,266 +1,465 @@
-@use "../../responsive.scss" as *;
-
 .profilePage {
-  display: flex;
-  padding: 15px;
-  height: 100vh;
-  overflow: hidden;
-  overflow-y: auto;
-  overflow: scroll;
+  --dashboard-accent: #0f766e;
+  --dashboard-border: #e2e8f0;
+  --dashboard-muted: #64748b;
 
-  @include md {
-    flex-direction: column;
-    overflow: scroll;
-    &::-webkit-scrollbar {
-      display: none; /* Hide the scrollbar in webkit browsers */
+  width: 100%;
+  max-width: 1440px;
+  min-height: calc(100dvh - 64px);
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  box-sizing: border-box;
+  color: #172b36;
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button, a {
+    &:focus-visible {
+      outline: 3px solid #14b8a6;
+      outline-offset: 3px;
     }
   }
 
-  @include sm {
-    flex-direction: column;
-    overflow: scroll;
+  .dashboardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+
+    h1 {
+      font-size: clamp(25px, 3vw, 32px);
+      margin: 6px 0;
+      font-weight: 700;
+    }
+
+    p {
+      color: var(--dashboard-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
   }
 
-  .details {
-    flex: 3;
-    height: 100%;
-    width: 100%;
-    overflow-y: scroll;
-    padding-bottom: 50px;
+  .dashboardEyebrow {
+    color: var(--dashboard-accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
 
-    // @include md {
-    //   flex: none;
-    //   height: max-content;
-    // }
+  .dashboardLayout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
 
-    @include md {
-      flex: none;
-    }
-    .wrapper {
-      // padding-right: 50px;
+  .dashboardSidebar,
+  .dashboardPanel {
+    background: white;
+    border: 1px solid var(--dashboard-border);
+    border-radius: 14px;
+    min-width: 0;
+  }
+
+  .dashboardSidebar {
+    padding: 16px;
+    position: sticky;
+    top: 20px;
+
+    nav {
       display: flex;
       flex-direction: column;
-      gap: 50px;
+      gap: 5px;
+      padding: 16px 0;
 
-      .title {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+      button {
+        text-align: left;
+        border: 0;
+        background: transparent;
+        color: #475569;
+        border-radius: 8px;
+        padding: 12px 14px;
+        min-height: 44px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 150ms ease;
 
-        h1 {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
+        &:hover {
+          background: #f1f5f9;
         }
-        button {
-          padding: 12px 24px;
-          // background-color: #fece51;
-          background-color: mediumseagreen;
-          cursor: pointer;
-          border: none;
+
+        &.active {
+          background: #e6f3f0;
+          color: var(--dashboard-accent);
+          font-weight: 600;
         }
       }
-      .info {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
+    }
+  }
 
-        span {
-          display: flex;
-          align-items: center;
-          gap: 20px;
-        }
+  .dashboardIdentity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 20px;
+    border-bottom: 1px solid var(--dashboard-border);
+
+    img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    strong, span {
+      display: block;
+    }
+
+    strong {
+      font-size: 13px;
+    }
+
+    span {
+      font-size: 12px;
+      color: var(--dashboard-muted);
+      margin-top: 4px;
+    }
+  }
+
+  .dashboardLogout {
+    border-top: 1px solid var(--dashboard-border);
+    padding-top: 12px;
+
+    button {
+      min-height: 44px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      color: #b91c1c;
+      cursor: pointer;
+
+      &:hover {
+        background: #fef2f2;
+      }
+    }
+
+    p {
+      font-size: 12px;
+      color: #b91c1c;
+    }
+  }
+
+  .dashboardContent {
+    min-width: 0;
+  }
+
+  .dashboardStats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+
+    button {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 20px;
+      text-align: left;
+      background: white;
+      border: 1px solid var(--dashboard-border);
+      border-radius: 12px;
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--dashboard-accent);
+      }
+
+      span {
+        color: var(--dashboard-muted);
+        font-size: 13px;
+      }
+
+      strong {
+        font-size: 30px;
+        color: var(--dashboard-accent);
+      }
+
+      small {
+        font-size: 12px;
+        color: var(--dashboard-accent);
+      }
+    }
+  }
+
+  .dashboardPanel {
+    padding: 24px;
+  }
+
+  .dashboardSectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 24px;
+
+    h2 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+
+    p {
+      font-size: 13px;
+      color: var(--dashboard-muted);
+    }
+  }
+
+  .profileAction,
+  .dashboardSecondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+
+  .profileAction {
+    background: var(--dashboard-accent);
+    color: white;
+
+    &:hover {
+      background: #115e59;
+    }
+  }
+
+  .dashboardSecondary {
+    border: 1px solid var(--dashboard-border);
+    color: var(--dashboard-accent);
+  }
+
+  .dashboardProperties {
+    .list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--dashboard-border);
+      border-radius: 12px;
+      overflow: hidden;
+
+      .imageContainer {
+        flex: none;
+        width: 100%;
+        height: 190px;
 
         img {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
+          width: 100%;
+          height: 100%;
           object-fit: cover;
+          border-radius: 8px;
         }
+      }
 
-        button {
-          width: 100px;
-          background-color: mediumseagreen;
-          border: none;
-          color: white;
-          padding: 10px 20px;
-          border-radius: 5px;
-          cursor: pointer;
-        }
+      .textContainer {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        padding: 4px;
+      }
+
+      .bottom {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .features {
+        flex-wrap: wrap;
       }
     }
   }
 
-  // .chatContainer {
-  //   flex: 1;
-  //   background-color: rgb(107, 177, 139);
+  .dashboardEmpty {
+    padding: 48px 20px;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
 
-  //   // background-color: #fcf5f3;
-  //   height: 100%;
-  //   @include md {
-  //     flex: none;
-  //     height: max-content;
-  //   }
-  // }
-
-  // .wrapper {
-  //   padding: 0px 20px;
-  //   height: 100%;
-  // }
-
-  .chatContainer {
-    background-color: black;
-    // background-color: mediumseagreen;
-
-    flex: 1; // Takes 1/4 of the available width
-    height: 100%; // Ensure full height
-    overflow-y: auto; // Allow vertical scrolling
-    padding: 15px;
-    margin-bottom: 100px;
-    border-left: 1px solid #ddd; // Optional: add a divider
-    @include md {
-      flex: none;
-      overflow: scroll;
-      &::-webkit-scrollbar {
-        display: none; /* Hide the scrollbar in webkit browsers */
-      }
+    h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
     }
-    .wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      @include md {
-        flex: none;
-        overflow: scroll;
-        &::-webkit-scrollbar {
-          display: none; /* Hide the scrollbar in webkit browsers */
+
+    p {
+      color: var(--dashboard-muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+  }
+
+  .dashboardMessages {
+    min-height: 420px;
+  }
+
+  .dashboardAccount {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 24px;
+
+    img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    dl {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    dt {
+      color: var(--dashboard-muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    dd {
+      font-weight: 600;
+      font-size: 15px;
+      margin: 0 0 20px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    padding: 20px 16px 32px;
+
+    .dashboardLayout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .dashboardSidebar {
+      position: static;
+
+      nav {
+        flex-direction: row;
+        overflow-x: auto;
+
+        button {
+          flex-shrink: 0;
+          white-space: nowrap;
         }
       }
     }
 
-    &::-webkit-scrollbar {
-      width: 8px; // Customize scrollbar width
+    .dashboardLogout {
+      button {
+        width: auto;
+      }
+    }
+  }
+
+  @media (max-width: 600px) {
+    .dashboardHeader {
+      align-items: flex-start;
+      flex-direction: column;
     }
 
-    &::-webkit-scrollbar-thumb {
-      background: #ccc; // Customize scrollbar color
-      border-radius: 4px;
+    .dashboardStats {
+      gap: 8px;
+
+      button {
+        padding: 12px 8px;
+
+        strong {
+          font-size: 24px;
+        }
+
+        span, small {
+          font-size: 11px;
+        }
+      }
+    }
+
+    .dashboardPanel {
+      padding: 14px;
+    }
+
+    .dashboardProperties .list {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }
 
-// .profilePage {
-//   // background-color: blueviolet;
-//   // padding-top: 15px;
-//   // display: flex;
-//   // height: 100%;
+.profilePage {
+  .dashboardHeaderActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
 
-//   display: flex;
-//   // flex-direction: column;
-//   // position: relative;
-//   // width: 100%;
-//   height: 100vh;
-//   overflow: hidden;
-//   overflow-y: auto;
+  .dashboardMessageButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid #0f766e;
+    border-radius: 8px;
+    background: white;
+    color: #0f766e;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease,
+                color 150ms ease;
 
-//   @include md {
-//     flex-direction: column;
-//     overflow: scroll;
-//     &::-webkit-scrollbar {
-//       display: none; /* Hide the scrollbar in webkit browsers */
-//     }
-//   }
+    &:hover {
+      background: #e6f3f0;
+    }
 
-//   .details {
-//     background-color: blueviolet;
-//     // flex: 3;
-//     height: 100%;
-//     width: 100%;
-//     overflow-y: scroll;
-//     padding-bottom: 50px;
-//     margin-bottom: 50px;
-//     @include md {
-//       flex: none;
-//       height: max-content;
-//     }
-//     .wrapper {
-//       // padding-right: 50px;
-//       display: flex;
-//       flex-direction: column;
-//       gap: 50px;
+    &.active {
+      background: #0f766e;
+      color: white;
+    }
+  }
 
-//       .title {
-//         display: flex;
-//         align-items: center;
-//         justify-content: space-between;
+  @media (max-width: 600px) {
+    .dashboardHeaderActions {
+      width: 100%;
 
-//         h1 {
-//           display: flex;
-//           align-items: center;
-//           justify-content: space-between;
-//         }
-//         button {
-//           padding: 12px 24px;
-//           // background-color: #fece51;
-//           background-color: mediumseagreen;
-//           cursor: pointer;
-//           border: none;
-//         }
-//       }
-//       .info {
-//         display: flex;
-//         flex-direction: column;
-//         gap: 20px;
-
-//         span {
-//           display: flex;
-//           align-items: center;
-//           gap: 20px;
-//         }
-
-//         img {
-//           width: 40px;
-//           height: 40px;
-//           border-radius: 50%;
-//           object-fit: cover;
-//         }
-
-//         button {
-//           width: 100px;
-//           background-color: mediumseagreen;
-//           border: none;
-//           color: white;
-//           padding: 10px 20px;
-//           border-radius: 5px;
-//           cursor: pointer;
-//         }
-//       }
-//     }
-//   }
-
-//   .chatContainer {
-//     flex: 2;
-//     background-color: rgb(107, 177, 139);
-
-//     // background-color: #fcf5f3;
-//     height: 100%;
-//     @include md {
-//       flex: none;
-//       height: max-content;
-//     }
-//   }
-
-//   .wrapper {
-//     padding: 0px 20px;
-//     height: 100%;
-//   }
-// }
-
-.profilePage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 24px; height: auto; overflow: visible; padding: 24px; }
-.profilePage .details, .profilePage .chatContainer { min-width: 0; height: auto; overflow: visible; margin: 0; padding: 20px; background: white; border: 1px solid #e2e8f0; border-radius: 16px; }
-.profilePage .details .wrapper { gap: 24px; }
-.profilePage .details .wrapper .title { flex-wrap: wrap; gap: 12px; }
-.profilePage .details .wrapper .title h1 { font-size: 1.35rem; }
-.profilePage .details .wrapper .info { overflow-wrap: anywhere; }
-.profilePage .profileAction, .profilePage .details .wrapper .info button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; background: #0f766e; color: white; border-radius: 10px; }
-@media (max-width: 1023px) { .profilePage { grid-template-columns: minmax(0, 1fr); padding: 12px; } }
+      > * {
+        flex: 1;
+      }
+    }
+  }
+}

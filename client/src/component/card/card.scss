@@ -121,3 +121,61 @@
 .card .textContainer .bottom { flex-wrap: wrap; }
 .card .textContainer .bottom .features { flex-wrap: wrap; gap: 8px; }
 .card .textContainer .bottom .icons .icon { min-width: t.$target-min; min-height: t.$target-min; }
+
+// Stable property card interactions
+.card {
+  .textContainer {
+    min-width: 0;
+
+    .title {
+      transition: color 150ms ease;
+
+      &:hover {
+        scale: 1;
+      }
+    }
+
+    .bottom .icons {
+      flex-shrink: 0;
+
+      .icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        transition: background-color 150ms ease,
+                    border-color 150ms ease,
+                    color 150ms ease;
+
+        &:active {
+          transform: none;
+        }
+
+        svg {
+          flex-shrink: 0;
+        }
+
+        &[aria-pressed="true"] {
+          background-color: #0f766e;
+          border-color: #0f766e;
+          color: white;
+        }
+
+        &:disabled {
+          cursor: wait;
+        }
+      }
+    }
+  }
+}
+
+.card .saveFeedback {
+  min-height: 18px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: #475569;
+}
