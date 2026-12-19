@@ -30,7 +30,20 @@ export const register = async (req, res) => {
         // console.log(newUser)
         res.status(201).json({ message: "User created Successfully!" })
     } catch (err) {
-        res.status(500).json({ message: "Failed to create user!" });
+        console.error("Registration failed", {
+            name: err?.name,
+            code: err?.code,
+        });
+
+        if (err?.code === "P2002") {
+            return res.status(409).json({
+                message: "Username or email already exists."
+            });
+        }
+
+        return res.status(500).json({
+            message: "Failed to create user!"
+        });
     }
 
 
