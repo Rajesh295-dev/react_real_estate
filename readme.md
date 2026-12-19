@@ -66,7 +66,7 @@ Detailed evidence: [runtime reproducibility and verification](specs/002-applicat
 
 [![Two independent ReactEstate sessions showing the same conversation](docs/screenshots/tour/two-account-messaging.gif)](docs/demos/ReactEstate-two-account-messaging.mp4)
 
-**[Watch the two-account messaging demo (21 seconds, MP4)](docs/demos/ReactEstate-two-account-messaging.mp4)**
+<!-- **[Watch the two-account messaging demo (21 seconds, MP4)](docs/demos/ReactEstate-two-account-messaging.mp4)** -->
 
 The walkthrough shows a prospective tenant sending a message, the property owner receiving an unread bell notification and opening the conversation, the owner's reply triggering a notification for the tenant, and both sessions displaying the final message.
 
